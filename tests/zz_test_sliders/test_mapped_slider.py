@@ -16,14 +16,34 @@ def test_constructor_overloads(qtbot):
 def test_log_mapping(qtbot):
     slider = QLabeledMappedSlider()
     qtbot.addWidget(slider)
-    slider.setRange(1, 100)
+    slider.setRange(1, 1000)
 
-    slider._slider.setValue(0.5)
+    # if range is 1-1000 then the first third should be 1-10
+    slider._slider.setValue(1.0 / 3.0)
     assert slider.value() == pytest.approx(10)
 
+    # 100 should be at 2/3, where the last third starts
     slider.setValue(100)
+    assert slider._slider.value() == pytest.approx(2.0 / 3.0)
+
+    # and if we set the value to 10, the slider should be at 1/3
     slider.setValue(10)
-    assert slider._slider.value() == pytest.approx(0.5)
+    assert slider._slider.value() == pytest.approx(1.0 / 3.0)
+
+    # and the value 1 should be at the start of the slider
+    slider.setValue(1)
+    assert slider._slider.value() == pytest.approx(0)
+
+    # now test 0.001 to 1
+    slider.setRange(0.001, 1)
+
+    # first third should be 0.001 to 0.01
+    slider.setValue(0.01)
+    assert slider._slider.value() == pytest.approx(1.0 / 3.0)
+
+    # test that setting the start range to 0 raises an error
+    with pytest.raises(ValueError, match="minimum must be greater than 0"):
+        slider.setRange(0.0, 1000)
 
 
 def test_power_mapping(qtbot):
@@ -31,18 +51,26 @@ def test_power_mapping(qtbot):
     qtbot.addWidget(slider)
     slider.setMapping("power")
     slider.setExponent(1)
-    slider.setRange(0, 1000)
+    lo, hi = 0, 1000
+    slider.setRange(lo, hi)
 
-    slider._slider.setValue(0.5)
-    assert slider.value() == pytest.approx(500)
+    # value = lo + (hi - lo) * position**exponent, position from 0 to 1
+    position = 0.5
+
+    slider._slider.setValue(position)
+    value = lo + (hi - lo) * position**1  # 500: exponent 1 is a normal slider
+    assert slider.value() == pytest.approx(value)
 
     slider.setExponent(2)
-    slider._slider.setValue(0.5)
-    assert slider.value() == pytest.approx(250)
+    slider._slider.setValue(position)
+    value = lo + (hi - lo) * position**2  # 250: more room for small values
+    assert slider.value() == pytest.approx(value)
 
-    slider.setValue(1000)
-    slider.setValue(250)
-    assert slider._slider.value() == pytest.approx(0.5)
+    # the other way: setting the value moves the handle back to the position
+    # (go to hi first, so setting 250 is a real change)
+    slider.setValue(hi)
+    slider.setValue(value)
+    assert slider._slider.value() == pytest.approx(position)
 
 
 def test_set_value_is_exact_and_clamped(qtbot):
