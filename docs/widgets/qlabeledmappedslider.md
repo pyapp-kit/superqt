@@ -1,6 +1,6 @@
 # QLabeledMappedSlider
 
-[`QLabeledDoubleSlider`](./qlabeleddoubleslider.md) variant where the slider position is mapped to the value using a log or power curve.
+[`QLabeledDoubleSlider`](./qlabeleddoubleslider.md) variant where the slider position is mapped to the value using a log curve (optionally with 0 at the far left) or a power curve.
 
 ```python
 from qtpy.QtCore import Qt

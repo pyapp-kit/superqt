@@ -46,6 +46,43 @@ def test_log_mapping(qtbot):
         slider.setRange(0.0, 1000)
 
 
+def test_log_zero_mapping(qtbot):
+    slider = QLabeledMappedSlider()
+    qtbot.addWidget(slider)
+    slider.setMapping("log_zero")
+    slider.setRange(0.001, 1)
+
+    # same as "log": 0.001 to 1 is three decades, so 0.01 is at 1/3
+    slider.setValue(0.01)
+    assert slider._slider.value() == pytest.approx(1.0 / 3.0)
+    slider._slider.setValue(2.0 / 3.0)
+    assert slider.value() == pytest.approx(0.1)
+
+    # unlike "log", the far left of the slider is 0
+    slider._slider.setValue(0)
+    assert slider.value() == 0
+
+    # 0 can also be set from code, and moves the handle to the far left
+    slider.setValue(1)
+    slider.setValue(0)
+    assert slider.value() == 0
+    assert slider._slider.value() == 0
+
+    # values between 0 and the minimum become the minimum
+    slider.setValue(0.0005)
+    assert slider.value() == 0.001
+
+    # switching to "log", where 0 isn't allowed, moves 0 up to the minimum
+    slider.setValue(0)
+    slider.setMapping("log")
+    assert slider.value() == 0.001
+
+    # the minimum itself must still be greater than 0
+    slider.setMapping("log_zero")
+    with pytest.raises(ValueError, match="minimum must be greater than 0"):
+        slider.setRange(0, 1)
+
+
 def test_power_mapping(qtbot):
     slider = QLabeledMappedSlider()
     qtbot.addWidget(slider)
