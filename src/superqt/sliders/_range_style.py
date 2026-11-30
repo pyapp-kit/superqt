@@ -264,13 +264,21 @@ def parse_color(color: str, default_attr: str) -> QColor | QGradient:
 
 
 def update_styles_from_stylesheet(obj: _GenericRangeSlider) -> None:
-    qss: str = obj.styleSheet()
-
+    inherited_qss = ""
     parent = obj.parent()
     while parent and hasattr(parent, "styleSheet"):
-        qss = parent.styleSheet() + qss
+        inherited_qss = parent.styleSheet() + inherited_qss
         parent = parent.parent()
-    qss = QApplication.instance().styleSheet() + qss
+    if app := QApplication.instance():
+        inherited_qss = app.styleSheet() + inherited_qss
+
+    own_qss = obj.styleSheet()
+    if MONTEREY_SLIDER_STYLES_FIX in own_qss and inherited_qss:
+        obj._style._macpatch = False
+        own_qss = own_qss.replace(MONTEREY_SLIDER_STYLES_FIX, "")
+        QSlider.setStyleSheet(obj, own_qss)
+
+    qss = inherited_qss + own_qss
     if not qss:
         return
     if MONTEREY_SLIDER_STYLES_FIX in qss:

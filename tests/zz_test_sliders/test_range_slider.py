@@ -325,3 +325,26 @@ def test_set_range_with_nonlist_value_does_not_emit_valuechanged(qtbot):
 
     mock.assert_not_called()
     mock.reset_mock()
+
+
+def test_monterey_fallback_cleared_when_reparented_into_styled_parent(qtbot):
+    """Fallback Monterey QSS should clear when an ancestor stylesheet is applied."""
+    from qtpy.QtWidgets import QVBoxLayout, QWidget
+
+    from superqt.sliders._range_style import MONTEREY_SLIDER_STYLES_FIX
+
+    sld = QRangeSlider()
+    sld._style._macpatch = True
+    sld.setStyleSheet("")
+    assert MONTEREY_SLIDER_STYLES_FIX in sld.styleSheet()
+
+    parent = QWidget()
+    parent.setStyleSheet("QSlider::groove:horizontal { height: 6px; }")
+    qtbot.addWidget(parent)
+    layout = QVBoxLayout(parent)
+    layout.addWidget(sld)
+    qtbot.waitExposed(parent) if False else None
+
+    assert MONTEREY_SLIDER_STYLES_FIX not in sld.styleSheet()
+    assert not sld._style._macpatch
+    assert sld._style.horizontal_thickness == 6.0
