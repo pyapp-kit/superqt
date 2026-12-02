@@ -68,7 +68,7 @@ class WorkerBaseSignals(QObject):
     _finished = Signal(object)  # emitted when the work is finished to delete
     returned = Signal(object)  # emitted with return value
     errored = Signal(object)  # emitted with error object on Exception
-    warned = Signal(tuple)  # emitted with showwarning args on warning
+    warned = Signal(tuple)
 
 
 class WorkerBase(QRunnable, Generic[_R]):
@@ -113,6 +113,14 @@ class WorkerBase(QRunnable, Generic[_R]):
         this passthrough allows us to connect to signals on the `_signals`
         object.
         """
+        if name == "warned":
+            warnings.warn(
+                "The `warned` signal is deprecated and is never emitted. "
+                "Warnings raised in a worker now go through the normal "
+                "`warnings` machinery (filters and `warnings.showwarning`).",
+                FutureWarning,
+                stacklevel=2,
+            )
         # the Signal object is actually a class attribute
         attr = getattr(self.signals.__class__, name, None)
         if isinstance(attr, Signal):
@@ -170,10 +178,7 @@ class WorkerBase(QRunnable, Generic[_R]):
         self.started.emit()
         self._running = True
         try:
-            with warnings.catch_warnings():
-                warnings.filterwarnings("always")
-                warnings.showwarning = lambda *w: self.warned.emit(w)
-                result = self.work()
+            result = self.work()
             if isinstance(result, Exception):
                 if isinstance(result, RuntimeError):
                     # The Worker object has likely been deleted.

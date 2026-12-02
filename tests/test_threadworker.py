@@ -90,27 +90,70 @@ def test_thread_raises2(qtbot):
     assert handle_val[0] == 1
 
 
-def test_thread_warns(qtbot):
-    """Test warnings get returned to main thread"""
+def test_worker_warnings_use_showwarning(qtbot, monkeypatch):
+    """Warnings raised in a worker go to `warnings.showwarning` like any other."""
+    shown = []
+    monkeypatch.setattr(warnings, "showwarning", lambda *w: shown.append(str(w[0])))
+    warnings.simplefilter("always")  # don't depend on the warning registry
 
-    def check_warning(w):
-        return str(w) == "hey!"
-
-    @qthreading.thread_worker(connect={"warned": check_warning}, start_thread=False)
+    @qthreading.thread_worker(start_thread=False)
     def func():
+        warnings.warn("hey!", stacklevel=1)
         yield 1
-        warnings.warn("hey!")  # noqa: B028
-        yield 3
-        warnings.warn("hey!")  # noqa: B028
-        return 1
 
-    wrkr = func()
-    assert isinstance(wrkr, qthreading.GeneratorWorker)
+    worker = func()
+    with qtbot.waitSignal(worker.finished):
+        worker.start()
+    assert shown == ["hey!"]
 
-    signals = [wrkr.yielded, wrkr.warned, wrkr.yielded, wrkr.returned]
-    checks = [equals_1, None, equals_3, equals_1]
-    with qtbot.waitSignals(signals, check_params_cbs=checks):
-        wrkr.start()
+
+def test_ignored_warnings_stay_ignored_while_worker_runs(qtbot, monkeypatch):
+    """A running worker doesn't override the user's warning filters (#371)."""
+    shown = []
+    monkeypatch.setattr(warnings, "showwarning", lambda *w: shown.append(str(w[0])))
+    warnings.filterwarnings("ignore", category=UserWarning)
+
+    @qthreading.thread_worker(start_thread=False)
+    def func(running: threading.Event, done: threading.Event):
+        warnings.warn("from worker", UserWarning, stacklevel=1)
+        running.set()
+        done.wait(5)
+
+    running, done = threading.Event(), threading.Event()
+    worker = func(running, done)
+    worker.start()
+    assert running.wait(5)
+    warnings.warn("from main", UserWarning, stacklevel=1)
+    with qtbot.waitSignal(worker.finished):
+        done.set()
+    assert shown == []
+
+
+def test_worker_leaves_warnings_state_alone(qtbot):
+    """Running a worker changes neither the filters nor `showwarning`."""
+    filters, showwarning = warnings.filters[:], warnings.showwarning
+    during = []
+
+    @qthreading.thread_worker(start_thread=False)
+    def func():
+        during.append((warnings.filters[:], warnings.showwarning))
+
+    worker = func()
+    with qtbot.waitSignal(worker.finished):
+        worker.start()
+    assert during == [(filters, showwarning)]
+    assert (warnings.filters, warnings.showwarning) == (filters, showwarning)
+
+
+def test_warned_is_deprecated(qapp):
+    """`warned` still exists so old code doesn't break, but warns on access."""
+    worker = qthreading.create_worker(lambda: None, _start_thread=False)
+    with pytest.warns(FutureWarning, match="warned"):
+        worker.warned.connect(lambda w: None)
+    with pytest.warns(FutureWarning, match="warned"):
+        qthreading.create_worker(
+            lambda: None, _connect={"warned": lambda w: None}, _start_thread=False
+        )
 
 
 def test_multiple_connections(qtbot):
