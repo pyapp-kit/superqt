@@ -290,7 +290,10 @@ class _GenericRangeSlider(_GenericSlider):
         opt = self._styleOption
         if (brush := self._barBrush(opt)) is not None:
             return brush
-        parts = self._partsFor(opt, self.devicePixelRatioF())
+        ratio = self.devicePixelRatioF()
+        if (self.size() * ratio).isEmpty():  # (too small to draw anything)
+            return self._fillBrush(opt)
+        parts = self._partsFor(opt, ratio)
         if parts.fills:  # (the color drawn: e.g. a style sheet's sub-page)
             center = self._grooveBounds(parts).center() * parts.ratio
             x, y = int(center.x()), int(center.y())

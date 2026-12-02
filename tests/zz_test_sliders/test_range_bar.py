@@ -482,7 +482,7 @@ def test_bar_colors_by_state(qtbot: QtBot) -> None:
     assert slider.barColor.color() == QColor("red")
 
 
-def test_tiny_and_scaled_down(qtbot: QtBot) -> None:
+def test_tiny_and_scaled_down(qtbot: QtBot, qtlog) -> None:
     # (too small for images of the slider)
     slider = QRangeSlider(H)
     qtbot.addWidget(slider)
@@ -494,6 +494,7 @@ def test_tiny_and_scaled_down(qtbot: QtBot) -> None:
     painter.scale(0.01, 0.01)
     slider.render(painter, QPoint())
     painter.end()
+    assert not [r.message for r in qtlog.records if "QPainter" in r.message]
 
 
 def test_style_sheet_without_a_handle(qtbot: QtBot, qtlog) -> None:
