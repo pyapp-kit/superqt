@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -15,6 +17,7 @@
       
       
       
+      
         <link rel="next" href="./widgets/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="./images/favicon.svg">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="./assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="./assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
         <link rel="stylesheet" href="./assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -2437,31 +2441,35 @@ PyQt6, and PySide6.</p>
 <a class="md-button" href="utilities/">Utilities</a></p>
 </div>
 <figure class="sq-demo">
-<img alt="Home" height="272" loading="lazy" src="_generated/showcase-light.webp#only-light" width="468" />
-<img alt="Home" height="272" loading="lazy" src="_generated/showcase-dark.webp#only-dark" width="468" />
+<img alt="Home" height="275" loading="lazy" src="_generated/showcase-light.webp#only-light" width="468" />
+<img alt="Home" height="275" loading="lazy" src="_generated/showcase-dark.webp#only-dark" width="468" />
 </figure>
 </div>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
+<p>superqt doesn't install a Qt binding. If your environment doesn't have one yet,
+install one with it:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">pip</label><label for="__tabbed_1_2">uv</label><label for="__tabbed_1_3">conda</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>superqt
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># or, with a Qt binding:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"superqt[pyqt6]"</span><span class="w">  </span><span class="c1"># or [pyqt5], or [pyside6]</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>add<span class="w"> </span>superqt
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># or, with a Qt binding:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"superqt[pyqt6]"</span><span class="w">  </span><span class="c1"># or [pyqt5], or [pyside6]</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>superqt
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># or, with a Qt binding:</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>superqt<span class="w"> </span>pyqt6<span class="w">  </span><span class="c1"># or pyqt (PyQt5), or pyside6</span>
 </span></code></pre></div>
 </div>
 </div>
 </div>
-<p>superqt doesn't install a Qt binding. If your environment doesn't have one yet,
-install one with an extra:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"superqt[pyqt6]"</span><span class="w">  </span><span class="c1"># or [pyqt5], or [pyside6]</span>
-</span></code></pre></div>
 <p>Some features need extra dependencies, which can also be installed as extras:</p>
 <table>
 <thead>
@@ -2499,6 +2507,10 @@ install one with an extra:</p>
 </tr>
 </tbody>
 </table>
+<p>conda doesn't have extras: install the packages themselves from conda-forge
+(<code>cmap</code>, <code>pint</code>, <code>fonticon-fontawesome5</code>, <code>fonticon-fontawesome6</code>,
+<code>fonticon-materialdesignicons6</code>, <code>fonticon-materialdesignicons7</code>). superqt's
+conda package already includes pyconify.</p>
 <p>superqt is tested on macOS, Windows, and Linux, with Python 3.11 and later, and
 with PyQt5 (5.15), PyQt6, and PySide6.</p>
 <h2 id="widgets">Widgets<a class="headerlink" href="#widgets" title="Permanent link">&para;</a></h2>
@@ -2658,7 +2670,8 @@ signals, capturing Qt's log messages, and showing exceptions in a dialog.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":".","features":["content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"./redirect.json","search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="./assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="./assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
         <script src="./javascripts/cards.js"></script>
       

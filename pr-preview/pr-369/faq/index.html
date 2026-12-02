@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -14,6 +16,7 @@
       
       
       
+      
         <link rel="prev" href="../utilities/images/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../images/favicon.svg">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -2284,23 +2288,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sliders not dragging properly on macOS 12+">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#superqt.sliders.MONTEREY_SLIDER_STYLES_FIX" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;MONTEREY_SLIDER_STYLES_FIX
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
     </ul>
@@ -2360,23 +2347,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sliders not dragging properly on macOS 12+">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#superqt.sliders.MONTEREY_SLIDER_STYLES_FIX" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;MONTEREY_SLIDER_STYLES_FIX
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
     </ul>
@@ -2412,47 +2382,22 @@
 <p>With Qt 5 on macOS 12 (Monterey) and later, a bug in Qt makes all sliders,
 including Qt's own, respond badly to dragging
 (<a href="https://bugreports.qt.io/browse/QTBUG-98093">QTBUG-98093</a>, and
-<a href="https://github.com/pyapp-kit/superqt/issues/74">superqt#74</a>). Qt 6 doesn't have
-this bug.</p>
-<p>superqt includes a workaround: a style sheet for the sliders. It isn't perfect,
-and it replaces the sliders' styles (so it may interfere with your own; and if
-you already style your sliders, you may not see the bug). To use it, do one of
-the following:</p>
+<a href="https://github.com/pyapp-kit/superqt/issues/74">superqt#74</a>). Qt 6 fixed it (in
+6.2.3).</p>
+<p>For Qt 5, superqt includes a workaround: a style sheet for the sliders. It isn't
+perfect, and it replaces the sliders' styles (so it may interfere with your own;
+and if you already style your sliders, you may not see the bug). To use it, do
+either of the following:</p>
 <ul>
 <li>Set the environment variable <code>USE_MAC_SLIDER_PATCH=1</code> before importing
   superqt. superqt's sliders then use the style sheet if they run with Qt 5 on
   macOS 12 or later (so it's safe to set on other platforms). This applies to all
   of them except <code>QLabeledSlider</code>, which contains a plain <code>QSlider</code>.</li>
 <li>Call the <code>applyMacStylePatch()</code> method of a <code>QDoubleSlider</code>, <code>QRangeSlider</code>,
-  or <code>QDoubleRangeSlider</code>. This applies the style sheet whatever the platform,
-  and replaces the slider's style sheet.</li>
-<li>
-<p>Apply the style sheet yourself, to any slider:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">superqt.sliders</span><span class="w"> </span><span class="kn">import</span> <span class="n">MONTEREY_SLIDER_STYLES_FIX</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">slider</span><span class="o">.</span><span class="n">setStyleSheet</span><span class="p">(</span><span class="n">MONTEREY_SLIDER_STYLES_FIX</span><span class="p">)</span>
-</span></code></pre></div>
-</li>
+  or <code>QDoubleRangeSlider</code>. With Qt 5, this applies the style sheet whatever the
+  platform, and replaces the slider's style sheet. With Qt 6, it does nothing
+  (and is deprecated).</li>
 </ul>
-
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h3 id="superqt.sliders.MONTEREY_SLIDER_STYLES_FIX" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">MONTEREY_SLIDER_STYLES_FIX</span>
-
-
-<a href="#superqt.sliders.MONTEREY_SLIDER_STYLES_FIX" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">MONTEREY_SLIDER_STYLES_FIX</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents first">
-
-    </div>
-
-</div>
 
 
 
@@ -2574,7 +2519,8 @@ the following:</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../redirect.json","search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
         <script src="../javascripts/cards.js"></script>
       
