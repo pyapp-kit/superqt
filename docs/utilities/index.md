@@ -60,4 +60,3 @@ superqt has two ways to create icons from icon libraries: see
 | [`QColormapItemDelegate`](cmap.md#superqt.cmap.QColormapItemDelegate) | An item delegate that draws colormaps in item views. |
 | [`qimage_to_array`](images.md) | Convert a `QImage` to a NumPy array. |
 | [`QStyleOptionToggleSwitch`](../widgets/qtoggleswitch.md#superqt.switch.QStyleOptionToggleSwitch) | The style option that `QToggleSwitch` draws itself with (for subclasses). |
-| [`MONTEREY_SLIDER_STYLES_FIX`](../faq.md#superqt.sliders.MONTEREY_SLIDER_STYLES_FIX) | A style sheet that works around a slider bug of Qt 5 on macOS 12+. |

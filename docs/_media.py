@@ -25,7 +25,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -63,8 +63,6 @@ from qtpy.QtGui import (  # noqa: E402
 )
 from qtpy.QtTest import QTest  # noqa: E402
 from qtpy.QtWidgets import QApplication, QWidget  # noqa: E402
-
-from superqt.sliders import _range_style  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -566,19 +564,6 @@ def _set_theme(theme: str) -> None:
         role_ = getattr(QPalette.ColorRole, role)
         palette.setColor(QPalette.ColorGroup.Disabled, role_, disabled)
     QApplication.setPalette(palette)
-
-    # QRangeSlider's bar color is hard-coded per OS; use the theme's accent instead,
-    # so the docs look the same wherever they're built
-    accent = QColor(colors["Highlight"])
-    _range_style.SYSTEM_STYLE = replace(
-        _range_style.LINUX_STYLE,
-        brush_active=accent.name(),
-        brush_inactive=accent.name(),
-        brush_disabled=colors["PlaceholderText"],
-        pen_active=accent.darker(125).name(),
-        pen_inactive=accent.darker(125).name(),
-        pen_disabled=colors["PlaceholderText"],
-    )
 
 
 def _to_pil(img: QImage) -> Image.Image:
