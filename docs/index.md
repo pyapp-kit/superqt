@@ -29,30 +29,32 @@ PyQt6, and PySide6.
 
 ## Installation
 
+superqt doesn't install a Qt binding. If your environment doesn't have one yet,
+install one with it:
+
 === "pip"
 
     ```bash
     pip install superqt
+    # or, with a Qt binding:
+    pip install "superqt[pyqt6]"  # or [pyqt5], or [pyside6]
     ```
 
 === "uv"
 
     ```bash
     uv add superqt
+    # or, with a Qt binding:
+    uv add "superqt[pyqt6]"  # or [pyqt5], or [pyside6]
     ```
 
 === "conda"
 
     ```bash
     conda install -c conda-forge superqt
+    # or, with a Qt binding:
+    conda install -c conda-forge superqt pyqt6  # or pyqt (PyQt5), or pyside6
     ```
-
-superqt doesn't install a Qt binding. If your environment doesn't have one yet,
-install one with an extra:
-
-```bash
-pip install "superqt[pyqt6]"  # or [pyqt5], or [pyside6]
-```
 
 Some features need extra dependencies, which can also be installed as extras:
 
@@ -63,6 +65,11 @@ Some features need extra dependencies, which can also be installed as extras:
 | `iconify` | [pyconify](https://github.com/pyapp-kit/pyconify) | [`QIconifyIcon`](utilities/icons/iconify.md) |
 | `font-fa5`, `font-fa6` | Font Awesome 5 or 6 | [font icons](utilities/icons/fonticon.md) |
 | `font-mi6`, `font-mi7` | Material Design Icons 6 or 7 | [font icons](utilities/icons/fonticon.md) |
+
+conda doesn't have extras: install the packages themselves from conda-forge
+(`cmap`, `pint`, `fonticon-fontawesome5`, `fonticon-fontawesome6`,
+`fonticon-materialdesignicons6`, `fonticon-materialdesignicons7`). superqt's
+conda package already includes pyconify.
 
 superqt is tested on macOS, Windows, and Linux, with Python 3.11 and later, and
 with PyQt5 (5.15), PyQt6, and PySide6.
