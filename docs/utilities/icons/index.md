@@ -33,7 +33,7 @@ advance, as a plugin.
 | In text | No: only where an icon or image goes | Yes: [`setTextIcon`](fonticon.md#glyphs-as-text) makes a glyph the text of a label or button (in its text color), and `font()` gives the font |
 | Colors | One color with `color=`, or the icon's own colors (e.g. emoji) | One color: the glyph's |
 | Animation | No | `spin`, `pulse`, or a custom `Animation` |
-| **Icons available** | Over 450,000 icons, from 260+ icon sets | Only fonts installed as plugins (none by default): Font Awesome 5 and 6, Material Design Icons 6 and 7, and a few others |
+| **Icons available** | Over 450,000 icons, from 260+ icon sets | Fonts installed as plugins (none by default): Font Awesome 5 and 6, Material Design Icons 6 and 7, and a few others; or any font file, with [`addFont`](fonticon.md#superqt.fonticon.addFont) |
 | Install | `superqt[iconify]` (pyconify, requests) | One package per font (e.g. `superqt[font-fa6]`), which contains the font |
 | Network | Each icon is [downloaded on first use](iconify.md#how-icons-are-fetched), then cached on disk; offline and uncached, you get a "?" placeholder | None |
 | **Naming icons** | `"prefix:name"` strings | Constants with IDE autocompletion and typo checking, such as `FA5S.smile`, or `"fa5s.smile"` strings |

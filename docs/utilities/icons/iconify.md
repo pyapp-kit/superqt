@@ -64,7 +64,7 @@ The first time an icon is used, pyconify downloads it from the Iconify API
 find it.
 
 - The download happens when the `QIconifyIcon` is created, in the thread that
-  creates it, which waits for it (with a timeout of 2 seconds).
+  creates it, which waits for it (so a slow network makes it slow).
 - The first icon of each session also asks the API when the icon sets last
   changed, so that cached icons that are out of date are downloaded again.
 - Without network access, cached icons still load. An icon that isn't cached
@@ -79,7 +79,9 @@ To make sure that an app's icons are available without network access, ship
 them in a cache directory:
 
 1. Fill a directory with the icons: create each of them once (for example, by
-   running the app), with `PYCONIFY_CACHE` set to that directory.
+   running the app), with `PYCONIFY_CACHE` set to that directory. Each combination
+   of key, `color`, `flip`, and `rotate` is cached separately, so create them with
+   every color that the app uses (colors from the palette differ between themes).
 2. Ship the directory with the app, and set `PYCONIFY_CACHE` to it before
    importing `superqt.iconify`:
 
@@ -93,13 +95,14 @@ them in a cache directory:
     ```
 
 The icons are then loaded from the directory. With network access, an icon whose
-set has changed since is downloaded again, into the same directory (so it should
-be writable).
+set has changed since is downloaded again, into the same directory, so it should
+be writable: if it isn't, such an icon is replaced by the question mark icon.
 
 ## Licenses
 
 Each icon set has its own license. Most are permissive (such as MIT or Apache
-2.0), but many require attribution (CC BY 4.0), and a few are GPL. The license of
+2.0), but many require attribution (CC BY 4.0), a few are share-alike (CC BY-SA)
+or GPL, and some don't allow commercial use (CC BY-NC). The license of
 a set is shown on its page at <https://icon-sets.iconify.design>, and returned by
 `pyconify.collections()`.
 

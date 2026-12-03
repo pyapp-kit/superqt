@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from ._qfont_icon import QFontIcon, ValidColor
 
 ENTRY_POINT = _FIM.ENTRY_POINT
+"""The entry point group of font plugins: `"superqt.fonticon"`."""
 
 
 # FIXME: currently, an Animation requires a *pre-bound* QObject.  which makes it very
@@ -121,7 +122,7 @@ def icon(
     ...         color="blue",
     ...         states={
     ...             "active": {
-    ...                 "glyph": FA5S.bath,
+    ...                 "glyph_key": FA5S.bath,
     ...                 "color": "red",
     ...                 "scale_factor": 0.5,
     ...                 "animation": pulse(btn),
@@ -161,8 +162,9 @@ def setTextIcon(widget: QWidget, glyph_key: str, size: float | None = None) -> N
         A widget supporting a `setText` method.
     glyph_key : str
         String encapsulating a font-family, style, and glyph. e.g. 'fa5s.smile'.
-    size : int, optional
-        Size for QFont.  passed to `setPixelSize`, by default None
+    size : float, optional
+        Pixel size of the font. A value of 1 or less is a fraction of the widget's
+        height (at the time of the call). By default 0.875 of the widget's height.
     """
     return _QFIS.instance().setTextIcon(widget, glyph_key, size)
 
@@ -188,7 +190,7 @@ def font(font_prefix: str, size: int | None = None) -> QFont:
 def addFont(
     filepath: str, prefix: str, charmap: dict[str, str] | None = None
 ) -> tuple[str, str] | None:
-    """Add OTF/TTF file at `filepath` to the registry under `prefix`.
+    r"""Add OTF/TTF file at `filepath` to the registry under `prefix`.
 
     If you'd like to later use a fontkey in the form of `prefix.some-name`, then
     `charmap` must be provided and provide a mapping for all of the glyph names
@@ -216,8 +218,15 @@ def addFont(
     Returns
     -------
     Tuple[str, str], optional
-        font-family and font-style for the file just registered, or `None` if
-        something goes wrong.
+        font-family and font-style for the file just registered, or `None` (with a
+        warning) if `prefix` is already registered or Qt can't load the file.
+
+    Raises
+    ------
+    FileNotFoundError
+        If `filepath` doesn't exist.
+    RuntimeError
+        If there's no `QApplication` yet.
     """
     return _QFIS.instance().addFont(filepath, prefix, charmap)
 

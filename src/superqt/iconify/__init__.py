@@ -37,7 +37,7 @@ class QIconifyIcon(QIcon):
 
     This class is a thin wrapper around the
     [pyconify](https://github.com/pyapp-kit/pyconify) `svg_path` function. It pulls SVGs
-    from iconify, creates a temporary SVG file and uses it as the source for a QIcon.
+    from iconify, and uses the SVG file in pyconify's cache as the source for a QIcon.
     SVGs are cached to disk, and persist across sessions (until `pyconify.clear_cache()`
     is called).
 
@@ -51,17 +51,15 @@ class QIconifyIcon(QIcon):
         `"prefix:name"` or as two separate strings: `'prefix', 'name'`.
     color : str | QColor, optional
         Icon color. If not provided, the icon will appear black (the icon fill color
-        will be set to the string "currentColor").
+        will be set to the string "currentColor"). The alpha of a `QColor` is ignored.
     flip : str, optional
         Flip icon.  Must be one of "horizontal", "vertical", "horizontal,vertical"
     rotate : str | int, optional
         Rotate icon. Must be one of 0, 90, 180, 270,
         or 0, 1, 2, 3 (equivalent to 0, 90, 180, 270, respectively)
     dir : str, optional
-        If 'dir' is not None, the file will be created in that directory, otherwise a
-        default
-        [directory](https://docs.python.org/3/library/tempfile.html#tempfile.mkstemp) is
-        used.
+        If 'dir' is not None, the SVG is written to a temporary file in that directory
+        (deleted when the program exits), rather than used from pyconify's cache.
 
     Examples
     --------
@@ -107,17 +105,17 @@ class QIconifyIcon(QIcon):
             `"prefix:name"` or as two separate strings: `'prefix', 'name'`.
         color : str | QColor, optional
             Icon color. If not provided, the icon will appear black (the icon fill color
-            will be set to the string "currentColor").
+            will be set to the string "currentColor"). The alpha of a `QColor` is
+            ignored.
         flip : str, optional
             Flip icon.  Must be one of "horizontal", "vertical", "horizontal,vertical"
         rotate : str | int, optional
             Rotate icon. Must be one of 0, 90, 180, 270, or 0, 1, 2, 3 (equivalent to 0,
             90, 180, 270, respectively)
         dir : str, optional
-            If 'dir' is not None, the file will be created in that directory, otherwise
-            a default
-            [directory](https://docs.python.org/3/library/tempfile.html#tempfile.mkstemp)
-            is used.
+            If 'dir' is not None, the SVG is written to a temporary file in that
+            directory (deleted when the program exits), rather than used from pyconify's
+            cache.
         size : QSize, optional
             Size specified for the icon, passed to `QIcon.addFile`.
         mode : QIcon.Mode, optional

@@ -7,7 +7,7 @@ app = QApplication([])
 
 button = QPushButton("Notifications")
 # --8<-- [start:icon]
-color = button.palette().color(QPalette.ColorRole.ButtonText).name()
+color = button.palette().color(QPalette.ColorRole.ButtonText)
 button.setIcon(QIconifyIcon("bi:bell", color=color))
 # --8<-- [end:icon]
 button.show()

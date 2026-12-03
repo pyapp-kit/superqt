@@ -24,8 +24,4 @@ examples/qcolormaplineedit.py
 --8<--
 ```
 
-With `allow_invalid=False`, text that isn't a colormap is replaced when editing
-finishes: by the first completion of the line edit's completer, if it has one,
-or else by the last valid colormap.
-
 {{ show_members('superqt.cmap.QColormapLineEdit') }}

@@ -1,7 +1,6 @@
 # Utilities
 
-Functions, classes, and decorators for working with Qt, in `superqt.utils`,
-`superqt.fonticon`, and `superqt.cmap`.
+Functions, classes, and decorators for working with Qt.
 
 ## Icons
 

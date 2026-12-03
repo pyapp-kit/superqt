@@ -24,9 +24,8 @@ For example, for Font Awesome 6 (with conda, install the font's package):
 
 {{ install("font-fa6") }}
 
-Other fonts are available as separate packages:
+Plugins for other fonts are on GitHub, and can be installed from there:
 
-- [fonticon-bootstrapicons](https://github.com/tlambert03/fonticon-bootstrapicons)
 - [fonticon-linearicons](https://github.com/tlambert03/fonticon-linearicons)
 - [fonticon-feather](https://github.com/tlambert03/fonticon-feather)
 
@@ -70,9 +69,9 @@ button.setIcon(
 )
 ```
 
-In modes other than normal (such as disabled), a glyph without a color for that
-mode is adjusted by the style, like any other icon (for example, grayed out when
-disabled).
+In modes other than normal, the style adjusts the icon (for example, grays it out
+when disabled), unless the mode has an entry in `states` and the entry or the
+icon has a color.
 
 ## Animations
 
@@ -108,9 +107,10 @@ drawing glyphs yourself.
 
 Font packages register themselves with the `"superqt.fonticon"`
 [entry point](https://packaging.python.org/en/latest/specifications/entry-points/)
-(`superqt.fonticon.ENTRY_POINT`), and define their glyphs with an
-[`IconFont`](#superqt.fonticon.IconFont) subclass (whose metaclass,
-`IconFontMeta`, turns its attributes into glyph keys).
+(`superqt.fonticon.ENTRY_POINT`), which points to a class with a `__font_file__`
+attribute (the path of the font file) and an attribute for each glyph. The
+[`IconFont`](#superqt.fonticon.IconFont) base class (whose metaclass,
+`IconFontMeta`, turns the attributes into glyph keys) is a way to write it.
 [fonticon-cookiecutter](https://github.com/tlambert03/fonticon-cookiecutter) is
 a template for a new one, and the packages above are examples, such as
 [fonticon-fontawesome6](https://github.com/tlambert03/fonticon-fontawesome6).
