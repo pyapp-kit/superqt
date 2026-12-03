@@ -2728,7 +2728,7 @@ which you can install with the <code>iconify</code> extra:</p>
 </figure>
 <p>Without a <code>color</code>, single-color icons are black, whatever the widget's palette.
 For a dark theme, pass a color, for example one from the palette:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">color</span> <span class="o">=</span> <span class="n">button</span><span class="o">.</span><span class="n">palette</span><span class="p">()</span><span class="o">.</span><span class="n">color</span><span class="p">(</span><span class="n">QPalette</span><span class="o">.</span><span class="n">ColorRole</span><span class="o">.</span><span class="n">ButtonText</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">()</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">color</span> <span class="o">=</span> <span class="n">button</span><span class="o">.</span><span class="n">palette</span><span class="p">()</span><span class="o">.</span><span class="n">color</span><span class="p">(</span><span class="n">QPalette</span><span class="o">.</span><span class="n">ColorRole</span><span class="o">.</span><span class="n">ButtonText</span><span class="p">)</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">button</span><span class="o">.</span><span class="n">setIcon</span><span class="p">(</span><span class="n">QIconifyIcon</span><span class="p">(</span><span class="s2">"bi:bell"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">))</span>
 </span></code></pre></div>
 <figure class="sq-demo">
@@ -2752,7 +2752,7 @@ example, a different icon when a checkable button is checked:</p>
 find it.</p>
 <ul>
 <li>The download happens when the <code>QIconifyIcon</code> is created, in the thread that
-  creates it, which waits for it (with a timeout of 2 seconds).</li>
+  creates it, which waits for it (so a slow network makes it slow).</li>
 <li>The first icon of each session also asks the API when the icon sets last
   changed, so that cached icons that are out of date are downloaded again.</li>
 <li>Without network access, cached icons still load. An icon that isn't cached
@@ -2766,7 +2766,9 @@ find it.</p>
 them in a cache directory:</p>
 <ol>
 <li>Fill a directory with the icons: create each of them once (for example, by
-   running the app), with <code>PYCONIFY_CACHE</code> set to that directory.</li>
+   running the app), with <code>PYCONIFY_CACHE</code> set to that directory. Each combination
+   of key, <code>color</code>, <code>flip</code>, and <code>rotate</code> is cached separately, so create them with
+   every color that the app uses (colors from the palette differ between themes).</li>
 <li>
 <p>Ship the directory with the app, and set <code>PYCONIFY_CACHE</code> to it before
    importing <code>superqt.iconify</code>:</p>
@@ -2780,11 +2782,12 @@ them in a cache directory:</p>
 </li>
 </ol>
 <p>The icons are then loaded from the directory. With network access, an icon whose
-set has changed since is downloaded again, into the same directory (so it should
-be writable).</p>
+set has changed since is downloaded again, into the same directory, so it should
+be writable: if it isn't, such an icon is replaced by the question mark icon.</p>
 <h2 id="licenses">Licenses<a class="headerlink" href="#licenses" title="Permanent link">&para;</a></h2>
 <p>Each icon set has its own license. Most are permissive (such as MIT or Apache
-2.0), but many require attribution (CC BY 4.0), and a few are GPL. The license of
+2.0), but many require attribution (CC BY 4.0), a few are share-alike (CC BY-SA)
+or GPL, and some don't allow commercial use (CC BY-NC). The license of
 a set is shown on its page at <a href="https://icon-sets.iconify.design">https://icon-sets.iconify.design</a>, and returned by
 <code>pyconify.collections()</code>.</p>
 <h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
@@ -2820,7 +2823,7 @@ Once you find one you like, use the key in the format <code>"prefix:name"</code>
 icon:  <code>QIconifyIcon("bi:bell")</code>.</p>
 <p>This class is a thin wrapper around the
 <a href="https://github.com/pyapp-kit/pyconify">pyconify</a> <code>svg_path</code> function. It pulls SVGs
-from iconify, creates a temporary SVG file and uses it as the source for a QIcon.
+from iconify, and uses the SVG file in pyconify's cache as the source for a QIcon.
 SVGs are cached to disk, and persist across sessions (until <code>pyconify.clear_cache()</code>
 is called).</p>
 <p>Parameters are the same as <code>QIconifyIcon.addKey</code>, which can be used to add
@@ -2848,7 +2851,7 @@ additional icons for various modes and states to the same QIcon.</p>
           –
           <div class="doc-md-description">
             <p>Icon color. If not provided, the icon will appear black (the icon fill color
-will be set to the string "currentColor").</p>
+will be set to the string "currentColor"). The alpha of a <code>QColor</code> is ignored.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2879,10 +2882,8 @@ or 0, 1, 2, 3 (equivalent to 0, 90, 180, 270, respectively)</p>
 )
           –
           <div class="doc-md-description">
-            <p>If 'dir' is not None, the file will be created in that directory, otherwise a
-default
-<a href="https://docs.python.org/3/library/tempfile.html#tempfile.mkstemp">directory</a> is
-used.</p>
+            <p>If 'dir' is not None, the SVG is written to a temporary file in that directory
+(deleted when the program exits), rather than used from pyconify's cache.</p>
           </div>
         </li>
     </ul>
@@ -2965,7 +2966,8 @@ arguments instead of a file path.</p>
           –
           <div class="doc-md-description">
             <p>Icon color. If not provided, the icon will appear black (the icon fill color
-will be set to the string "currentColor").</p>
+will be set to the string "currentColor"). The alpha of a <code>QColor</code> is
+ignored.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2996,10 +2998,9 @@ will be set to the string "currentColor").</p>
 )
           –
           <div class="doc-md-description">
-            <p>If 'dir' is not None, the file will be created in that directory, otherwise
-a default
-<a href="https://docs.python.org/3/library/tempfile.html#tempfile.mkstemp">directory</a>
-is used.</p>
+            <p>If 'dir' is not None, the SVG is written to a temporary file in that
+directory (deleted when the program exits), rather than used from pyconify's
+cache.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">

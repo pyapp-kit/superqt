@@ -2701,9 +2701,6 @@ which you can install with the <code>cmap</code> extra:</p>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">app</span><span class="o">.</span><span class="n">exec</span><span class="p">()</span>
 </span></code></pre></div>
-<p>With <code>allow_invalid=False</code>, text that isn't a colormap is replaced when editing
-finishes: by the first completion of the line edit's completer, if it has one,
-or else by the last valid colormap.</p>
 
 
 <div class="doc doc-object doc-class">
@@ -2848,120 +2845,6 @@ Default is True.  This is only settable at initialization.</p>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 
 
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-        <p>A QLineEdit that shows a colormap swatch.</p>
-<p>When the current text is a valid colormap name from the <code>cmap</code> package, a swatch
-of the colormap will be shown to the left of the text (if <code>fractionalColormapWidth</code>
-is less than .75) or behind the text (for when the colormap fills the full width).</p>
-<p>If the current text is not a valid colormap name, a swatch of the fallback colormap
-will be shown instead (by default, a gray colormap) if <code>fractionalColormapWidth</code> is
-less than .75.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>parent</code></b>
-              (<code><span title="qtpy.QtWidgets.QWidget">QWidget</span></code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The parent widget.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>fractional_colormap_width</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>, default:
-                  <code>0.35</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The fraction of the widget width to use for the colormap swatch. If the
-colormap is full width (greater than 0.75), the swatch will be drawn behind
-the text. Otherwise, the swatch will be drawn to the left of the text.
-Default is 0.33.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>fallback_cmap</code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;cmap.Colormap&lt;/code&gt;" href="https://cmap-docs.readthedocs.io/en/latest/reference/cmap/#cmap.Colormap">Colormap</a> | <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | None</code>, default:
-                  <code>&#39;gray&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The colormap to use when the current text is not a recognized colormap.
-by default "gray".</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>missing_icon</code></b>
-              (<code><span title="qtpy.QtGui.QIcon">QIcon</span> | <span title="qtpy.QtWidgets.QStyle.StandardPixmap">StandardPixmap</span></code>, default:
-                  <code><span title="superqt.cmap._cmap_line_edit.MISSING">MISSING</span></code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The icon to show when the current text is not a recognized colormap and
-<code>fractionalColormapWidth</code> is less than .75. Default is a question mark.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>checkerboard_size</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></code>, default:
-                  <code>4</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Size (in pixels) of the checkerboard pattern to draw behind colormaps with
-transparency, by default 4. If 0, no checkerboard is drawn.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>allow_invalid</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
-                  <code>True</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>If True, the user can enter any text, even if it does not represent a valid
-colormap (and <code>fallback_cmap</code> will be shown if it's invalid). If False, the text
-will be validated when editing is finished or focus is lost, and if the text is
-not a valid colormap, it will be reverted to the first available valid option
-from the completer, or, if that's not available, the last valid colormap.
-Default is True.  This is only settable at initialization.</p>
-          </div>
-        </li>
-    </ul>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
 <div class="doc doc-object doc-function">
 
 
@@ -2973,7 +2856,7 @@ Default is True.  This is only settable at initialization.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">colormap</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;cmap.Colormap&lt;/code&gt;" href="https://cmap-docs.readthedocs.io/en/latest/reference/cmap/#cmap.Colormap">Colormap</a></span> <span class="o">|</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -2991,7 +2874,7 @@ Default is True.  This is only settable at initialization.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fractionalColormapWidth</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3009,7 +2892,7 @@ Default is True.  This is only settable at initialization.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setColormap</span><span class="p">(</span><span class="n">cmap</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;cmap.Colormap&lt;/code&gt;" href="https://cmap-docs.readthedocs.io/en/latest/reference/cmap/#cmap.Colormap">Colormap</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3027,7 +2910,7 @@ Default is True.  This is only settable at initialization.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setFractionalColormapWidth</span><span class="p">(</span><span class="n">fraction</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3045,16 +2928,8 @@ Default is True.  This is only settable at initialization.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setMissingColormap</span><span class="p">(</span><span class="n">cmap</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;cmap.Colormap&lt;/code&gt;" href="https://cmap-docs.readthedocs.io/en/latest/reference/cmap/#cmap.Colormap">Colormap</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

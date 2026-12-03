@@ -3295,40 +3295,11 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 </div>
 <h3 id="signals">Signals<a class="headerlink" href="#signals" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>valuesChanged(tuple)</code>: Emitted when the slider value has changed, with the new slider values</li>
-<li><code>slidersMoved(tuple)</code>: Emitted when sliderDown is true and the slider moves. This usually happens when the user is dragging the slider. The value is the positions of <em>all</em> handles.</li>
-<li><code>fvalueChanged(float)</code></li>
-<li><code>fsliderMoved(float)</code></li>
-<li><code>frangeChanged(float, float)</code></li>
+<li><code>valueChanged(tuple)</code> (also <code>valuesChanged</code>): Emitted when the slider value has changed, with the new slider values</li>
+<li><code>sliderMoved(tuple)</code> (also <code>slidersMoved</code>): Emitted when sliderDown is true and the slider moves. This usually happens when the user is dragging the slider. The value is the positions of <em>all</em> handles.</li>
+<li><code>rangeChanged(float, float)</code> (also <code>frangeChanged</code>)</li>
 </ul>
 <h3 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h3>
-
-
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
 
 
 <div class="doc doc-object doc-attribute">
@@ -3345,54 +3316,13 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>The color of the bar between the first and last handle.</p>
 
     </div>
 
-</div>
-
-
-
-
-
-
-  </div>
-
-    </div>
-
 </div><h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
-
-
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
 
 
 <div class="doc doc-object doc-function">
@@ -3406,7 +3336,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">applyMacStylePatch</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Apply a QSS patch to fix sliders on macos&gt;=12 with QT &lt; 6.</p>
 <p>see <a href="../../faq/#sliders-not-dragging-properly-on-macos-12">FAQ</a> for more details.</p>
@@ -3427,7 +3357,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">barIsRigid</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Whether bar length is constant when dragging the bar.</p>
 <p>If <code>False</code>, the bar can shorten when dragged beyond min/max. Default is <code>True</code>.</p>
@@ -3448,7 +3378,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">barIsVisible</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Whether to show the bar between the first and last handle.</p>
 
@@ -3468,7 +3398,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">barMovesAllHandles</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Whether clicking on the bar moves all handles, or just the nearest.</p>
 
@@ -3488,7 +3418,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">hideBar</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Hide the bar between the first and last handle.</p>
 
@@ -3508,7 +3438,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">invertedAppearance</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3526,7 +3456,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">maximum</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3544,7 +3474,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">minimum</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3562,7 +3492,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">pageStep</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3580,7 +3510,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setBarIsRigid</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Whether bar length is constant when dragging the bar.</p>
 <p>If <code>False</code>, the bar can shorten when dragged beyond min/max. Default is <code>True</code>.</p>
@@ -3601,7 +3531,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setBarMovesAllHandles</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Whether clicking on the bar moves all handles, or just the nearest.</p>
 
@@ -3621,7 +3551,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setBarVisible</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Whether to show the bar between the first and last handle.</p>
 
@@ -3641,7 +3571,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setInvertedAppearance</span><span class="p">(</span><span class="n">inverted</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3659,7 +3589,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setMaximum</span><span class="p">(</span><span class="nb">max</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3677,7 +3607,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setMinimum</span><span class="p">(</span><span class="nb">min</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3695,7 +3625,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setPageStep</span><span class="p">(</span><span class="n">step</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3713,7 +3643,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setRange</span><span class="p">(</span><span class="nb">min</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span> <span class="n">max_</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3731,7 +3661,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setSingleStep</span><span class="p">(</span><span class="n">step</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3754,7 +3684,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set current position of the handles with a sequence of integers.</p>
 
@@ -3811,7 +3741,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setTickInterval</span><span class="p">(</span><span class="n">ts</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3829,7 +3759,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setValue</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n"><span title="superqt.sliders._generic_slider._T">_T</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3847,7 +3777,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">showBar</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Show the bar between the first and last handle.</p>
 
@@ -3867,7 +3797,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">singleStep</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3885,7 +3815,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">sliderPosition</span><span class="p">()</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Get current value of the widget as a tuple of integers.</p>
 <p>If tracking is enabled (the default) this will be identical to value().</p>
@@ -3906,7 +3836,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">tickInterval</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3924,7 +3854,7 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">triggerAction</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="n"><span title="qtpy.QtWidgets.QSlider.SliderAction">SliderAction</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3942,18 +3872,10 @@ positions, to avoid intermediate overlapping values.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">value</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a></span><span class="p">[</span><span class="n"><span title="superqt.sliders._generic_range_slider._T">_T</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Get current value of the widget as a tuple of integers.</p>
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

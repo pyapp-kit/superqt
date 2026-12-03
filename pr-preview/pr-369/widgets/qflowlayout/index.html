@@ -2929,58 +2929,6 @@ like words in a paragraph. Resizing the widget rearranges them.</p>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 
 
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-        <p>Layout that handles different window sizes.</p>
-<p>The widget placement changes depending on the width of the application window.</p>
-<p>Code translated from C++ at:
-<a href="https://code.qt.io/cgit/qt/qtbase.git/tree/examples/widgets/layouts/flowlayout">https://code.qt.io/cgit/qt/qtbase.git/tree/examples/widgets/layouts/flowlayout</a></p>
-<p>described at: <a href="https://doc.qt.io/qt-6/qtwidgets-layouts-flowlayout-example.html">https://doc.qt.io/qt-6/qtwidgets-layouts-flowlayout-example.html</a></p>
-<p>See also: <a href="https://doc.qt.io/qt-6/layout.html">https://doc.qt.io/qt-6/layout.html</a></p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>parent</code></b>
-              (<code><span title="qtpy.QtWidgets.QWidget">QWidget</span></code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The parent widget, by default None</p>
-          </div>
-        </li>
-    </ul>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
 <div class="doc doc-object doc-function">
 
 
@@ -2992,7 +2940,7 @@ like words in a paragraph. Resizing the widget rearranges them.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">addItem</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n"><span title="qtpy.QtWidgets.QLayoutItem">QLayoutItem</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Add an item to the layout.</p>
 
@@ -3012,7 +2960,7 @@ like words in a paragraph. Resizing the widget rearranges them.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">count</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the number of items in the layout.</p>
 
@@ -3032,7 +2980,7 @@ like words in a paragraph. Resizing the widget rearranges them.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">expandingDirections</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtCore.Qt.Orientation">Orientation</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the expanding directions.</p>
 <p>These are the Qt::Orientations in which the layout can make use of more space
@@ -3054,7 +3002,7 @@ than its sizeHint().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">hasHeightForWidth</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return whether the layout handles height for width.</p>
 
@@ -3074,7 +3022,7 @@ than its sizeHint().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">heightForWidth</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the height for a given width.</p>
 <p><code>heightForWidth()</code> passes the width on to _doLayout() which in turn uses the
@@ -3097,7 +3045,7 @@ are laid out. This rect does not include the layout margin().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">horizontalSpacing</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the horizontal spacing.</p>
 
@@ -3117,7 +3065,7 @@ are laid out. This rect does not include the layout margin().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">itemAt</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtWidgets.QLayoutItem">QLayoutItem</span></span> <span class="o">|</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the item at the given index, or None if the index is out of range.</p>
 
@@ -3137,7 +3085,7 @@ are laid out. This rect does not include the layout margin().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">minimumSize</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtCore.QSize">QSize</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the minimum size of the layout.</p>
 
@@ -3157,7 +3105,7 @@ are laid out. This rect does not include the layout margin().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setGeometry</span><span class="p">(</span><span class="n">rect</span><span class="p">:</span> <span class="n"><span title="qtpy.QtCore.QRect">QRect</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the geometry of the layout.</p>
 <p>This triggers a re-layout of the items.</p>
@@ -3178,7 +3126,7 @@ are laid out. This rect does not include the layout margin().</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setHorizontalSpacing</span><span class="p">(</span><span class="n">space</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the horizontal spacing.</p>
 <p>If None or -1, the spacing is set to the default value based on the style
@@ -3200,7 +3148,7 @@ of the parent widget.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setVerticalSpacing</span><span class="p">(</span><span class="n">space</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the vertical spacing.</p>
 <p>If None or -1, the spacing is set to the default value based on the style
@@ -3222,7 +3170,7 @@ of the parent widget.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">takeAt</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtWidgets.QLayoutItem">QLayoutItem</span></span> <span class="o">|</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Remove and return the item at the given index.  Or return None.</p>
 
@@ -3242,18 +3190,10 @@ of the parent widget.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">verticalSpacing</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the vertical spacing.</p>
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

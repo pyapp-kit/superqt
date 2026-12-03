@@ -2706,68 +2706,6 @@ regular expression.</p>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 
 
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-        <p>A tree widget for showing a mapping that can be searched by key.</p>
-<p>This is intended to be used with a read-only mapping and be conveniently
-created using <code>QSearchableTreeWidget.fromData(data)</code>.
-If the mapping changes, the easiest way to update this is by calling <code>setData</code>.</p>
-<p>The tree can be searched by entering a regular expression pattern
-into the <code>filter</code> line edit. An item is only shown if its, any of its ancestors',
-or any of its descendants' keys or values match this pattern.
-The regular expression follows the conventions described by the Qt docs:
-<a href="https://doc.qt.io/qt-6/qregularexpression.html#details">https://doc.qt.io/qt-6/qregularexpression.html#details</a></p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-          <b><code><span title="superqt.QSearchableTreeWidget.tree">tree</span></code></b>
-              (<code><span title="qtpy.QtWidgets.QTreeWidget">QTreeWidget</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>Shows the mapping as a tree of items.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-          <b><code><span title="superqt.QSearchableTreeWidget.filter">filter</span></code></b>
-              (<code><span title="qtpy.QtWidgets.QLineEdit">QLineEdit</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>Used to filter items in the tree by matching their key or value against a
-regular expression.</p>
-          </div>
-        </li>
-    </ul>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
 <div class="doc doc-object doc-function">
 
 
@@ -2781,7 +2719,7 @@ regular expression.</p>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;QSearchableTreeWidget&lt;/span&gt; (&lt;code&gt;superqt.selection._searchable_tree_widget.QSearchableTreeWidget&lt;/code&gt;)" href="./#superqt.QSearchableTreeWidget">QSearchableTreeWidget</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Make a searchable tree widget from a mapping.</p>
 
@@ -2801,18 +2739,10 @@ regular expression.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setData</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Update the mapping data shown by the tree.</p>
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

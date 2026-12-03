@@ -3009,88 +3009,6 @@ be used.</p>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 
 
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-        <p>A combination QDoubleSpinBox and QComboBox for entering quantities.</p>
-<p>For this widget, <code>value()</code> returns a <code>pint.Quantity</code> object, while <code>setValue()</code>
-accepts either a number, <code>pint.Quantity</code>, a string that can be parsed by <code>pint</code>.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>value</code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Union&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Union">Union</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, Quantity, <span title="superqt.spinbox._quantity.Number">Number</span>]</code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The initial value to display.  If a string, it will be parsed by <code>pint</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>units</code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Union&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Union">Union</a>[UnitsContainer, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, Quantity]</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The units to use if <code>value</code> is a number.  If a string, it will be parsed by
-<code>pint</code>.  If a <code>pint.Quantity</code>, the units will be extracted from it.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>ureg</code></b>
-              (<code>UnitRegistry</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The unit registry to use.  If not provided, the registry will be extracted
-from <code>value</code> if it is a <code>pint.Quantity</code>, otherwise the default registry will
-be used.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>parent</code></b>
-              (<code><span title="qtpy.QtWidgets.QWidget">QWidget</span></code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The parent widget, by default None</p>
-          </div>
-        </li>
-    </ul>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
 <div class="doc doc-object doc-function">
 
 
@@ -3102,7 +3020,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dimensionality</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="pint.util.UnitsContainer">UnitsContainer</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the current dimensionality (cast to <code>str</code> for nice repr).</p>
 
@@ -3122,7 +3040,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">isDimensionless</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return <code>True</code> if the current value is dimensionless.</p>
 
@@ -3142,7 +3060,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">magnitude</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the magnitude of the current value.</p>
 
@@ -3162,7 +3080,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">magnitudeSpinBox</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtWidgets.QDoubleSpinBox">QDoubleSpinBox</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the <code>QSpinBox</code> widget used to edit the magnitude.</p>
 
@@ -3182,7 +3100,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setDecimals</span><span class="p">(</span><span class="n">decimals</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the number of decimals to display in the spinbox.</p>
 
@@ -3202,7 +3120,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setMagnitude</span><span class="p">(</span><span class="n">magnitude</span><span class="p">:</span> <span class="n"><span title="superqt.spinbox._quantity.Number">Number</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the magnitude of the current value.</p>
 
@@ -3222,7 +3140,7 @@ be used.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setUnits</span><span class="p">(</span><span class="n">units</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="n"><span title="pint.Unit">Unit</span></span> <span class="o">|</span> <span class="n"><span title="pint.Quantity">Quantity</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the units of the current value.</p>
 <p>If <code>units</code> is <code>None</code>, will convert to a dimensionless quantity.
@@ -3247,7 +3165,7 @@ Otherwise, units must be compatible with the current dimensionality.</p>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the current value (will cast to a pint Quantity).</p>
 
@@ -3267,7 +3185,7 @@ Otherwise, units must be compatible with the current dimensionality.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">text</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3285,7 +3203,7 @@ Otherwise, units must be compatible with the current dimensionality.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unitRegistry</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="pint.UnitRegistry">UnitRegistry</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the pint UnitRegistry used by this widget.</p>
 
@@ -3305,7 +3223,7 @@ Otherwise, units must be compatible with the current dimensionality.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">units</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="pint.Unit">Unit</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the current units.</p>
 
@@ -3325,7 +3243,7 @@ Otherwise, units must be compatible with the current dimensionality.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unitsComboBox</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtWidgets.QComboBox">QComboBox</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the <code>QCombBox</code> widget used to edit the units.</p>
 
@@ -3345,18 +3263,10 @@ Otherwise, units must be compatible with the current dimensionality.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">value</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="pint.Quantity">Quantity</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the current value as a <code>pint.Quantity</code>.</p>
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

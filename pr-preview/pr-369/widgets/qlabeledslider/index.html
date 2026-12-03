@@ -2879,41 +2879,11 @@ or hide it, use <code>setEdgeLabelPosition</code> (with <code>LabelPosition.Labe
 <h3 id="enums">Enums<a class="headerlink" href="#enums" title="Permanent link">&para;</a></h3>
 <dl>
 <dt><code>QLabeledSlider.EdgeLabelMode</code></dt>
-<dd><code>LabelIsRange</code>, <code>LabelIsValue</code></dd>
+<dd><code>NoLabel</code>, <code>LabelIsRange</code>, <code>LabelIsValue</code></dd>
 <dt><code>QLabeledSlider.LabelPosition</code></dt>
-<dd><code>NoLabel</code>, <code>LabelsAbove</code>, <code>LabelsBelow</code>, <code>LabelsOnHandle</code></dd>
+<dd><code>NoLabel</code>, <code>LabelsAbove</code>, <code>LabelsBelow</code>, <code>LabelsRight</code> (= <code>LabelsAbove</code>), <code>LabelsLeft</code> (= <code>LabelsBelow</code>), <code>LabelsOnHandle</code></dd>
 </dl>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
-
-
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
 
 
 <div class="doc doc-object doc-function">
@@ -2927,7 +2897,7 @@ or hide it, use <code>setEdgeLabelPosition</code> (with <code>LabelPosition.Labe
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">edgeLabelMode</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledSlider.EdgeLabelMode">EdgeLabelMode</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return current <code>EdgeLabelMode</code>.</p>
 
@@ -2947,7 +2917,7 @@ or hide it, use <code>setEdgeLabelPosition</code> (with <code>LabelPosition.Labe
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">edgeLabelPosition</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledSlider.LabelPosition">LabelPosition</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return where/whether a label is shown at the edge of the slider.</p>
 
@@ -2967,7 +2937,7 @@ or hide it, use <code>setEdgeLabelPosition</code> (with <code>LabelPosition.Labe
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setEdgeLabelMode</span><span class="p">(</span><span class="n">opt</span><span class="p">:</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledSlider.EdgeLabelMode">EdgeLabelMode</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the <code>EdgeLabelMode</code>.</p>
 
@@ -3003,7 +2973,7 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setEdgeLabelPosition</span><span class="p">(</span><span class="n">opt</span><span class="p">:</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledSlider.LabelPosition">LabelPosition</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set where/whether a label is shown at the edge of the slider.</p>
 
@@ -3023,7 +2993,7 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setOrientation</span><span class="p">(</span><span class="n">orientation</span><span class="p">:</span> <span class="n"><span title="qtpy.QtCore.Qt.Orientation">Orientation</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set orientation, value will be 'horizontal' or 'vertical'.</p>
 
@@ -3043,7 +3013,7 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setTickInterval</span><span class="p">(</span><span class="n">interval</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3061,7 +3031,7 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setTickPosition</span><span class="p">(</span><span class="n">pos</span><span class="p">:</span> <span class="n"><span title="qtpy.QtWidgets.QSlider.TickPosition">TickPosition</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3079,7 +3049,7 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">tickInterval</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3097,16 +3067,8 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">tickPosition</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtWidgets.QSlider.TickPosition">TickPosition</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

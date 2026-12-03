@@ -2812,45 +2812,6 @@ the full text.</p>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 
 
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-        <p>A QLabel variant that will elide text (could add '…') to fit width.</p>
-<p>QElidingLabel()
-QElidingLabel(parent: Optional[QWidget], f: Qt.WindowFlags = ...)
-QElidingLabel(text: str, parent: Optional[QWidget] = None, f: Qt.WindowFlags = ...)</p>
-<p>For a multiline eliding label, use <code>setWordWrap(True)</code>.  In this case, text
-will wrap to fit the width, and only the last line will be elided.
-When <code>wordWrap()</code> is True, <code>sizeHint()</code> will return the size required to fit
-the full text.</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
 <div class="doc doc-object doc-function">
 
 
@@ -2862,7 +2823,7 @@ the full text.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">elideMode</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtCore.Qt.TextElideMode">TextElideMode</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>The current Qt.TextElideMode.</p>
 
@@ -2882,7 +2843,7 @@ the full text.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">full_text</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>The current text without eliding.</p>
 
@@ -2902,7 +2863,7 @@ the full text.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setElideMode</span><span class="p">(</span><span class="n">mode</span><span class="p">:</span> <span class="n"><span title="qtpy.QtCore.Qt.TextElideMode">TextElideMode</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the elide mode to a Qt.TextElideMode.</p>
 
@@ -2922,7 +2883,7 @@ the full text.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setEllipsesWidth</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>A width value to take into account ellipses width when eliding text.</p>
 <p>The value is deducted from the widget width when computing the elided version
@@ -2944,7 +2905,7 @@ of the text.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setText</span><span class="p">(</span><span class="n">txt</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set the label's text.</p>
 <p>Setting the text clears any previous content.
@@ -2966,7 +2927,7 @@ NOTE: we set the QLabel private text to the elided version</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setWordWrap</span><span class="p">(</span><span class="n">wrap</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -2984,7 +2945,7 @@ NOTE: we set the QLabel private text to the elided version</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">text</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return the label's text.</p>
 <p>If no text has been set this will return an empty string.</p>
@@ -3005,19 +2966,11 @@ NOTE: we set the QLabel private text to the elided version</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">wrapText</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">]</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Returns <code>text</code>, split as it would be wrapped for <code>width</code>, given <code>font</code>.</p>
 <p>Static method.</p>
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 

@@ -3079,9 +3079,8 @@ access, can be animated, and can be the text of a label or button (see the
 </div>
 </div>
 </div>
-<p>Other fonts are available as separate packages:</p>
+<p>Plugins for other fonts are on GitHub, and can be installed from there:</p>
 <ul>
-<li><a href="https://github.com/tlambert03/fonticon-bootstrapicons">fonticon-bootstrapicons</a></li>
 <li><a href="https://github.com/tlambert03/fonticon-linearicons">fonticon-linearicons</a></li>
 <li><a href="https://github.com/tlambert03/fonticon-feather">fonticon-feather</a></li>
 </ul>
@@ -3128,9 +3127,9 @@ example, a red heart when a checkable button is checked:</p>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="p">)</span>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span>
 </span></code></pre></div>
-<p>In modes other than normal (such as disabled), a glyph without a color for that
-mode is adjusted by the style, like any other icon (for example, grayed out when
-disabled).</p>
+<p>In modes other than normal, the style adjusts the icon (for example, grays it out
+when disabled), unless the mode has an entry in <code>states</code> and the entry or the
+icon has a color.</p>
 <h2 id="animations">Animations<a class="headerlink" href="#animations" title="Permanent link">&para;</a></h2>
 <p>The <code>animation</code> argument of <code>icon()</code> takes an
 <a data-preview="" href="#superqt.fonticon.Animation"><code>Animation</code></a>, such as <code>spin</code> or <code>pulse</code>, created
@@ -3149,7 +3148,7 @@ with the widget that shows the icon:</p>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
 </span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">window</span> <span class="o">=</span> <span class="n">QWidget</span><span class="p">()</span>
 </span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">layout</span> <span class="o">=</span> <span class="n">QHBoxLayout</span><span class="p">(</span><span class="n">window</span><span class="p">)</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">color</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">palette</span><span class="p">()</span><span class="o">.</span><span class="n">color</span><span class="p">(</span><span class="n">QPalette</span><span class="o">.</span><span class="n">ColorRole</span><span class="o">.</span><span class="n">ButtonText</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">()</span>  <span class="c1"># (dark themes)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">color</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">palette</span><span class="p">()</span><span class="o">.</span><span class="n">color</span><span class="p">(</span><span class="n">QPalette</span><span class="o">.</span><span class="n">ColorRole</span><span class="o">.</span><span class="n">ButtonText</span><span class="p">)</span>  <span class="c1"># (dark themes)</span>
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
 </span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">spinning</span> <span class="o">=</span> <span class="n">QPushButton</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">)</span>
 </span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">spinning</span><span class="o">.</span><span class="n">setIcon</span><span class="p">(</span><span class="n">icon</span><span class="p">(</span><span class="n">FA5S</span><span class="o">.</span><span class="n">sync</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">animation</span><span class="o">=</span><span class="n">spin</span><span class="p">(</span><span class="n">spinning</span><span class="p">)))</span>
@@ -3176,9 +3175,10 @@ drawing glyphs yourself.</p>
 <h2 id="writing-a-plugin">Writing a plugin<a class="headerlink" href="#writing-a-plugin" title="Permanent link">&para;</a></h2>
 <p>Font packages register themselves with the <code>"superqt.fonticon"</code>
 <a href="https://packaging.python.org/en/latest/specifications/entry-points/">entry point</a>
-(<code>superqt.fonticon.ENTRY_POINT</code>), and define their glyphs with an
-<a data-preview="" href="#superqt.fonticon.IconFont"><code>IconFont</code></a> subclass (whose metaclass,
-<code>IconFontMeta</code>, turns its attributes into glyph keys).
+(<code>superqt.fonticon.ENTRY_POINT</code>), which points to a class with a <code>__font_file__</code>
+attribute (the path of the font file) and an attribute for each glyph. The
+<a data-preview="" href="#superqt.fonticon.IconFont"><code>IconFont</code></a> base class (whose metaclass,
+<code>IconFontMeta</code>, turns the attributes into glyph keys) is a way to write it.
 <a href="https://github.com/tlambert03/fonticon-cookiecutter">fonticon-cookiecutter</a> is
 a template for a new one, and the packages above are examples, such as
 <a href="https://github.com/tlambert03/fonticon-fontawesome6">fonticon-fontawesome6</a>.
@@ -3347,7 +3347,7 @@ plugin is installed)</p>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">... </span>        <span class="n">color</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="gp">... </span>        <span class="n">states</span><span class="o">=</span><span class="p">{</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">... </span>            <span class="s2">"active"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="gp">... </span>                <span class="s2">"glyph"</span><span class="p">:</span> <span class="n">FA5S</span><span class="o">.</span><span class="n">bath</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="gp">... </span>                <span class="s2">"glyph_key"</span><span class="p">:</span> <span class="n">FA5S</span><span class="o">.</span><span class="n">bath</span><span class="p">,</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gp">... </span>                <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="gp">... </span>                <span class="s2">"scale_factor"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="gp">... </span>                <span class="s2">"animation"</span><span class="p">:</span> <span class="n">pulse</span><span class="p">(</span><span class="n">btn</span><span class="p">),</span>
@@ -3393,6 +3393,8 @@ plugin is installed)</p>
 
 
         <p>Options for rendering an icon.</p>
+<p>Options that aren't given are taken from the icon's own options (those passed to
+<code>icon()</code>).</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3404,7 +3406,7 @@ plugin is installed)</p>
 )
           –
           <div class="doc-md-description">
-            <p>The key of the glyph to use, e.g. <code>'fa5s.smile'</code>, by default <code>None</code></p>
+            <p>The key of the glyph to use, e.g. <code>'fa5s.smile'</code>.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3414,7 +3416,7 @@ plugin is installed)</p>
 )
           –
           <div class="doc-md-description">
-            <p>The scale factor to use, by default <code>None</code></p>
+            <p>The scale factor to use.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3424,8 +3426,8 @@ plugin is installed)</p>
 )
           –
           <div class="doc-md-description">
-            <p>The color to use, by default <code>None</code>. Colors may be specified as a string,
-<code>QColor</code>, <code>Qt.GlobalColor</code>, or a 3 or 4-tuple of integers.</p>
+            <p>The color to use. Colors may be specified as a string, <code>QColor</code>,
+<code>Qt.GlobalColor</code>, or a 3 or 4-tuple of integers.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3435,7 +3437,7 @@ plugin is installed)</p>
 )
           –
           <div class="doc-md-description">
-            <p>The opacity to use, by default <code>None</code></p>
+            <p>The opacity to use.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3445,7 +3447,17 @@ plugin is installed)</p>
 )
           –
           <div class="doc-md-description">
-            <p>The animation to use, by default <code>None</code></p>
+            <p>The animation to use.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>transform</code></b>
+              (<code><span title="qtpy.QtGui.QTransform">QTransform</span></code>, default:
+                  <code><span title="superqt.fonticon._qfont_icon._Unset">_Unset</span></code>
+)
+          –
+          <div class="doc-md-description">
+            <p>A <code>QTransform</code> to apply when painting the icon.</p>
           </div>
         </li>
     </ul>
@@ -3522,12 +3534,13 @@ combine with dynamic stylesheets.</p>
         </li>
         <li class="doc-section-item field-body">
             <b><code>size</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></code>, default:
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Size for QFont.  passed to <code>setPixelSize</code>, by default None</p>
+            <p>Pixel size of the font. A value of 1 or less is a fraction of the widget's
+height (at the time of the call). By default 0.875 of the widget's height.</p>
           </div>
         </li>
     </ul>
@@ -3614,7 +3627,7 @@ combine with dynamic stylesheets.</p>
 <p>If you'd like to later use a fontkey in the form of <code>prefix.some-name</code>, then
 <code>charmap</code> must be provided and provide a mapping for all of the glyph names
 to their unicode numbers. If a charmap is not provided, glyphs must be directly
-accessed with their unicode as something like <code>key.￿</code>.</p>
+accessed with their unicode as something like <code>key.\uffff</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>in most cases, users will not need this. Instead, they should install a
@@ -3665,8 +3678,27 @@ See note above.</p>
               <code>(Tuple[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>], optional)</code>
           –
           <div class="doc-md-description">
-            <p>font-family and font-style for the file just registered, or <code>None</code> if
-something goes wrong.</p>
+            <p>font-family and font-style for the file just registered, or <code>None</code> (with a
+warning) if <code>prefix</code> is already registered or Qt can't load the file.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError">FileNotFoundError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>filepath</code> doesn't exist.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError">RuntimeError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If there's no <code>QApplication</code> yet.</p>
           </div>
         </li>
     </ul>
@@ -3757,8 +3789,8 @@ name (lowercase), and makes sure that all values are valid characters.</p>
 </code></pre></div>
 <p>into this:</p>
 <div class="language-text highlight"><pre><span></span><code>class FA5S:
-    __font_file__ = path/to/font.otf'
-    some_char = 'fa5s.既'
+    __font_file__ = 'path/to/font.otf'
+    some_char = 'fa5s.\ufa42'
 </code></pre></div>
 <p>In usage, this means that someone could use <code>icon(FA5S.some_char)</code> (provided
 that the FA5S class/namespace has already been registered).  This makes
@@ -3806,6 +3838,8 @@ IDE attribute checking and autocompletion easier.</p>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
+
+        <p>The entry point group of font plugins: <code>"superqt.fonticon"</code>.</p>
 
     </div>
 

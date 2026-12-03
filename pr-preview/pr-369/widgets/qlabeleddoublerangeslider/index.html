@@ -3059,45 +3059,19 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 </div>
 <h3 id="signals">Signals<a class="headerlink" href="#signals" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>frangeChanged(float, float)</code></li>
-<li><code>valuesChanged(tuple)</code></li>
+<li><code>rangeChanged(float, float)</code> (also <code>frangeChanged</code>)</li>
+<li><code>valueChanged(tuple)</code> (also <code>valuesChanged</code>)</li>
 <li><code>editingFinished()</code></li>
+<li><code>sliderMoved(tuple)</code>: Emitted when sliderDown is true and the slider moves. This usually happens when the user is dragging the slider. The value is the positions of <em>all</em> handles.</li>
 </ul>
 <h3 id="enums">Enums<a class="headerlink" href="#enums" title="Permanent link">&para;</a></h3>
 <dl>
 <dt><code>QLabeledDoubleRangeSlider.EdgeLabelMode</code></dt>
-<dd><code>LabelIsRange</code>, <code>LabelIsValue</code></dd>
+<dd><code>NoLabel</code>, <code>LabelIsRange</code>, <code>LabelIsValue</code></dd>
 <dt><code>QLabeledDoubleRangeSlider.LabelPosition</code></dt>
-<dd><code>NoLabel</code>, <code>LabelsAbove</code>, <code>LabelsBelow</code>, <code>LabelsOnHandle</code></dd>
+<dd><code>NoLabel</code>, <code>LabelsAbove</code>, <code>LabelsBelow</code>, <code>LabelsRight</code> (= <code>LabelsAbove</code>), <code>LabelsLeft</code> (= <code>LabelsBelow</code>), <code>LabelsOnHandle</code></dd>
 </dl>
 <h3 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h3>
-
-
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
 
 
 <div class="doc doc-object doc-attribute">
@@ -3114,54 +3088,13 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>The color of the bar between the first and last handle.</p>
 
     </div>
 
-</div>
-
-
-
-
-
-
-  </div>
-
-    </div>
-
 </div><h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
-
-
-<div class="doc doc-object doc-class">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
 
 
 <div class="doc doc-object doc-function">
@@ -3175,7 +3108,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">decimals</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3193,7 +3126,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">edgeLabelMode</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledRangeSlider.EdgeLabelMode">EdgeLabelMode</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return current <code>EdgeLabelMode</code>.</p>
 
@@ -3213,7 +3146,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">expandRangeOnHandleEdit</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return whether out-of-range handle edits expand the slider range.</p>
 
@@ -3233,7 +3166,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">handleLabelPosition</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledRangeSlider.LabelPosition">LabelPosition</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Return where/whether labels are shown adjacent to slider handles.</p>
 
@@ -3253,7 +3186,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setDecimals</span><span class="p">(</span><span class="n">prec</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3271,7 +3204,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setEdgeLabelMode</span><span class="p">(</span><span class="n">opt</span><span class="p">:</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledRangeSlider.EdgeLabelMode">EdgeLabelMode</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set <code>EdgeLabelMode</code>, controls what is shown at the min/max labels.</p>
 
@@ -3291,7 +3224,7 @@ range. It works like a <a data-preview="" href="../qlabeledrangeslider/"><code>Q
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setExpandRangeOnHandleEdit</span><span class="p">(</span><span class="n">expand</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set whether out-of-range handle edits expand the slider range.</p>
 <p>When enabled, typing a value above a handle that is outside the current
@@ -3314,7 +3247,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setHandleLabelPosition</span><span class="p">(</span><span class="n">opt</span><span class="p">:</span> <span class="n"><span title="superqt.sliders._labeled.QLabeledRangeSlider.LabelPosition">LabelPosition</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set where/whether labels are shown adjacent to slider handles.</p>
 
@@ -3334,7 +3267,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setInvertedAppearance</span><span class="p">(</span><span class="n">a0</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3352,7 +3285,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setOrientation</span><span class="p">(</span><span class="n">orientation</span><span class="p">:</span> <span class="n"><span title="qtpy.QtCore.Qt.Orientation">Orientation</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
         <p>Set orientation, value will be 'horizontal' or 'vertical'.</p>
 
@@ -3372,7 +3305,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setRange</span><span class="p">(</span><span class="nb">min</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">,</span> <span class="nb">max</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3390,7 +3323,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setTickInterval</span><span class="p">(</span><span class="n">interval</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3408,7 +3341,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">setTickPosition</span><span class="p">(</span><span class="n">pos</span><span class="p">:</span> <span class="n"><span title="qtpy.QtWidgets.QSlider.TickPosition">TickPosition</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3426,7 +3359,7 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">tickInterval</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
 
     </div>
@@ -3444,16 +3377,8 @@ handle to the entered value.</p>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">tickPosition</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="qtpy.QtWidgets.QSlider.TickPosition">TickPosition</span></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents ">
+    <div class="doc doc-contents first">
 
-
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 
