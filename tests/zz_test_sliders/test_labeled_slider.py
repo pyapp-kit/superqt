@@ -69,6 +69,14 @@ def test_label_tabular_digits(qtbot):
         assert font.featureValue(QFont.Tag("tnum")) == 1
 
 
+def test_new_handle_labels_keep_decimals(qtbot):
+    slider = QLabeledDoubleRangeSlider()
+    qtbot.addWidget(slider)
+    slider.setDecimals(3)
+    slider.setValue((0.1, 0.5, 0.9))  # (a third handle: new labels)
+    assert [lbl.text() for lbl in slider._handle_labels] == ["0.100", "0.500", "0.900"]
+
+
 def _assert_types(args: Iterable[Any], type_: type):
     # sourcery skip: comprehension-to-generator
     assert all(isinstance(v, type_) for v in args), "invalid type"

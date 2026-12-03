@@ -616,6 +616,7 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
             self._handle_labels.clear()
             for n, val in enumerate(self._slider.value()):
                 s = SliderLabel(self._slider, parent=self, index=n)
+                s.setDecimals(self._min_label.decimals())
                 s._clamp_values = not self._expand_range_on_handle_edit
                 s.valueEdited.connect(self._on_slider_label_edited)
                 s.editingFinished.connect(self.editingFinished)
