@@ -14,9 +14,7 @@ line edit of [`QColormapComboBox`](qcolormap.md) and
     Colormaps come from the [cmap](https://cmap-docs.readthedocs.io/) library,
     which you can install with the `cmap` extra:
 
-    ```bash
-    pip install "superqt[cmap]"
-    ```
+    {{ install("cmap") | indent(4) }}
 
 {{ show_widget() }}
 

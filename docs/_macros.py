@@ -6,7 +6,9 @@ import ast
 import inspect
 import json
 import os
+import re
 import sys
+import tomllib
 from enum import EnumMeta
 from importlib import import_module
 from pathlib import Path
@@ -20,6 +22,7 @@ if TYPE_CHECKING:
 
 DOCS = Path(__file__).parent
 MANIFEST = DOCS / "_generated" / "manifest.json"
+PYPROJECT = DOCS.parent / "pyproject.toml"
 QT_DOCS = "https://doc.qt.io/qt-6/{}.html"
 
 
@@ -74,6 +77,23 @@ def define_env(env: Any) -> None:
             f'[<span class="sq-card__thumb" style="{style.strip()}">{thumb}</span>'
             f'<span class="sq-card__body"><strong>{title}</strong>'
             f"<span>{description}</span></span>]({page_ref}){{ .sq-card }}"
+        )
+
+    @env.macro
+    def install(extra: str) -> str:
+        """pip, uv, and conda tabs that install superqt with `extra`.
+
+        (Indent it with the `indent` filter, in an admonition.)
+        """
+        packages = " ".join(_extra_packages(extra))
+        commands = {
+            "pip": f'pip install "superqt[{extra}]"',
+            "uv": f'uv add "superqt[{extra}]"',
+            "conda": f"conda install -c conda-forge superqt {packages}",
+        }
+        return "\n".join(
+            f'=== "{tool}"\n\n    ```bash\n    {command}\n    ```\n'
+            for tool, command in commands.items()
         )
 
     @env.macro
@@ -166,6 +186,13 @@ def _documented_overrides(cls: type, names: set[str]) -> set[str]:
         if owner.__module__.startswith("superqt") and inspect.getdoc(vars(owner)[name]):
             out.add(name)
     return out
+
+
+def _extra_packages(extra: str) -> list[str]:
+    """The packages of a superqt extra (named the same on conda-forge)."""
+    extras = tomllib.loads(PYPROJECT.read_text())["project"]["optional-dependencies"]
+    names = (re.match(r"[\w.-]+", req).group() for req in extras[extra])  # type: ignore
+    return list(dict.fromkeys(names))
 
 
 def _missing(name: str) -> str:

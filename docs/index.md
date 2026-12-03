@@ -60,16 +60,18 @@ Some features need extra dependencies, which can also be installed as extras:
 
 | Extra | Installs | Needed for |
 | --- | --- | --- |
-| `cmap` | [cmap](https://cmap-docs.readthedocs.io/) | [`QColormapComboBox`](widgets/qcolormap.md), [`CmapCatalogComboBox`](widgets/colormap_catalog.md), [colormap utilities](utilities/cmap.md) |
+| `cmap` | [cmap](https://cmap-docs.readthedocs.io/) | [`QColormapComboBox`](widgets/qcolormap.md), [`CmapCatalogComboBox`](widgets/colormap_catalog.md), [`QColormapLineEdit`](widgets/qcolormaplineedit.md), [colormap utilities](utilities/cmap.md) |
 | `quantity` | [pint](https://pint.readthedocs.io/) | [`QQuantity`](widgets/qquantity.md) |
 | `iconify` | [pyconify](https://github.com/pyapp-kit/pyconify) | [`QIconifyIcon`](utilities/icons/iconify.md) |
-| `font-fa5`, `font-fa6` | Font Awesome 5 or 6 | [font icons](utilities/icons/fonticon.md) |
-| `font-mi6`, `font-mi7` | Material Design Icons 6 or 7 | [font icons](utilities/icons/fonticon.md) |
+| `font-fa5`, `font-fa6` | `fonticon-fontawesome5` or `fonticon-fontawesome6` | [font icons](utilities/icons/fonticon.md) |
+| `font-mi6`, `font-mi7` | `fonticon-materialdesignicons6` or `fonticon-materialdesignicons7` | [font icons](utilities/icons/fonticon.md) |
 
-conda doesn't have extras: install the packages themselves from conda-forge
-(`cmap`, `pint`, `fonticon-fontawesome5`, `fonticon-fontawesome6`,
-`fonticon-materialdesignicons6`, `fonticon-materialdesignicons7`). superqt's
-conda package already includes pyconify.
+conda doesn't have extras: install the packages themselves from conda-forge (as
+in `conda install -c conda-forge superqt cmap`). superqt's conda package already
+includes pyconify.
+
+[`qimage_to_array`](utilities/images.md) also needs NumPy, which no extra
+installs.
 
 superqt is tested on macOS, Windows, and Linux, with Python 3.11 and later, and
 with PyQt5 (5.15), PyQt6, and PySide6.

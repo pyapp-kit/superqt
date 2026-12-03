@@ -9,9 +9,7 @@ from a list. Each item shows the colormap, and `currentColormap()` returns a
     Colormaps come from the [cmap](https://cmap-docs.readthedocs.io/) library,
     which you can install with the `cmap` extra:
 
-    ```bash
-    pip install "superqt[cmap]"
-    ```
+    {{ install("cmap") | indent(4) }}
 
 Colormaps can be added in any of the forms that cmap accepts: the name of a
 colormap in its catalog, a sequence of colors (which are interpolated), a

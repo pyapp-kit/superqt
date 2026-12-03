@@ -10,9 +10,7 @@ returns a [`cmap.Colormap`][].
     Colormaps come from the [cmap](https://cmap-docs.readthedocs.io/) library,
     which you can install with the `cmap` extra:
 
-    ```bash
-    pip install "superqt[cmap]"
-    ```
+    {{ install("cmap") | indent(4) }}
 
 The `categories` and `interpolation` keyword arguments limit the colormaps to
 those in some categories (such as `"sequential"`), or with one interpolation

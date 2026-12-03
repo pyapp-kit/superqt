@@ -9,9 +9,7 @@ kilometers, and so on). The value is a
 
     Install [pint](https://pint.readthedocs.io) with the `quantity` extra:
 
-    ```bash
-    pip install "superqt[quantity]"
-    ```
+    {{ install("quantity") | indent(4) }}
 
 {{ show_widget() }}
 

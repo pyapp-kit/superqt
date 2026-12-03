@@ -11,14 +11,18 @@ access, can be animated, and can be the text of a label or button (see the
 
 ## Installing a font
 
-These icon fonts are available as plugins, and as extras of superqt:
+These icon fonts are available as plugins, which superqt's extras install:
 
-| Font | Install | Browse the icons |
-| --- | --- | --- |
-| Font Awesome 6 | `pip install "superqt[font-fa6]"` | <https://fontawesome.com/v6/search> |
-| Font Awesome 5 | `pip install "superqt[font-fa5]"` | <https://fontawesome.com/v5/search> |
-| Material Design Icons 7 | `pip install "superqt[font-mi7]"` | <https://pictogrammers.com/library/mdi/> |
-| Material Design Icons 6 | `pip install "superqt[font-mi6]"` | <https://pictogrammers.com/library/mdi/> (shows version 7: see the [changes from version 6](https://pictogrammers.com/docs/library/mdi/releases/changelog/)) |
+| Font | Extra | Package | Browse the icons |
+| --- | --- | --- | --- |
+| Font Awesome 6 | `font-fa6` | `fonticon-fontawesome6` | <https://fontawesome.com/v6/search> |
+| Font Awesome 5 | `font-fa5` | `fonticon-fontawesome5` | <https://fontawesome.com/v5/search> |
+| Material Design Icons 7 | `font-mi7` | `fonticon-materialdesignicons7` | <https://pictogrammers.com/library/mdi/> |
+| Material Design Icons 6 | `font-mi6` | `fonticon-materialdesignicons6` | <https://pictogrammers.com/library/mdi/> (shows version 7: see the [changes from version 6](https://pictogrammers.com/docs/library/mdi/releases/changelog/)) |
+
+For example, for Font Awesome 6 (with conda, install the font's package):
+
+{{ install("font-fa6") }}
 
 Other fonts are available as separate packages:
 

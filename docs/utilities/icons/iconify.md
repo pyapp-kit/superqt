@@ -11,9 +11,7 @@ see [Icons](index.md#comparison).)
     Icons are downloaded with [pyconify](https://github.com/pyapp-kit/pyconify),
     which you can install with the `iconify` extra:
 
-    ```bash
-    pip install "superqt[iconify]"
-    ```
+    {{ install("iconify") | indent(4) }}
 
 ## Example
 
