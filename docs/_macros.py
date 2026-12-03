@@ -106,7 +106,7 @@ def define_env(env: Any) -> None:
         cls = getattr(import_module(module), name)
         qt_base = next((b for b in cls.__mro__ if _is_qt(b)), None)
         qt_members = {m for b in cls.__mro__ if _is_qt(b) for m in dir(b)}
-        signals = dict(_signals(cls))
+        signals = _public_signals(cls)
 
         out = [_mkdocstrings_class(cls_path)]
         if qt_base is not None:
@@ -120,8 +120,9 @@ def define_env(env: Any) -> None:
 
         if signals:
             out.append("### Signals\n")
-            for sig, (args, doc) in signals.items():
-                out.append(f"- `{sig}({args})`" + (f": {doc}" if doc else ""))
+            for sig, (args, doc, alias) in signals.items():
+                also = f" (also `{alias}`)" if alias else ""
+                out.append(f"- `{sig}({args})`{also}" + (f": {doc}" if doc else ""))
             out.append("")
 
         public = {m for m in dir(cls) if not m.startswith("_")}
@@ -131,11 +132,15 @@ def define_env(env: Any) -> None:
         if enums:
             out.append("### Enums\n")
             for enum_name in enums:
-                values = ", ".join(f"`{m.name}`" for m in getattr(cls, enum_name))
+                values = ", ".join(
+                    f"`{name}`" + (f" (= `{m.name}`)" if m.name != name else "")
+                    for name, m in getattr(cls, enum_name).__members__.items()
+                )
                 out.append(f"`{cls.__name__}.{enum_name}`\n:   {values}\n")
 
         names = (public - qt_members) | _documented_overrides(cls, public & qt_members)
-        names -= set(signals) | set(enums) | {n for n in names if n.isupper()}
+        names -= set(enums) | {n for n in names if n.isupper()}
+        names = {n for n in names if not isinstance(getattr(cls, n), (Signal, type))}
         props = sorted(n for n in names if isinstance(getattr(cls, n), Property))
         methods = sorted(names - set(props))
         for title, members in (("Properties", props), ("Methods", methods)):
@@ -158,22 +163,21 @@ def _mkdocstrings_class(cls_path: str) -> str:
 
 
 def _mkdocstrings(cls_path: str, members: list[str]) -> str:
-    options = f"""
+    """A section for each member (inherited ones too) of the class."""
+    options = """
     options:
       heading_level: 4
-      show_root_heading: false
-      show_root_toc_entry: false
-      show_docstring_description: true
-      inherited_members: true
+      show_root_heading: true
+      show_root_full_path: false
       show_if_no_docstring: true
-      members: {members}
     """
-    return f"::: {cls_path}\n{indent(dedent(options), '    ')}"
+    options = indent(dedent(options), "    ")
+    return "\n".join(f"::: {cls_path}.{member}\n{options}" for member in members)
 
 
 # Qt virtuals that superqt reimplements as implementation details
 _VIRTUALS = {"event", "eventFilter", "initStyleOption", "sizeHint", "minimumSizeHint"}
-_VIRTUALS |= {"checkStateSet", "nextCheckState", "setStyleSheet"}
+_VIRTUALS |= {"checkStateSet", "nextCheckState", "setStyleSheet", "highlightBlock"}
 
 
 def _documented_overrides(cls: type, names: set[str]) -> set[str]:
@@ -249,6 +253,60 @@ def _signals(cls: type) -> Iterator[tuple[str, tuple[str, str]]]:
                 comment = lines[node.lineno - 1].partition("#")[2].strip()
                 doc = comment.capitalize() if comment.startswith("emitted") else ""
             yield sig, (args, doc)
+
+
+def _public_signals(cls: type) -> dict[str, tuple[str, str, str]]:
+    """Signals to list: name -> (arguments, doc, the superqt signal it's bound to).
+
+    Some classes rebind Qt's signals to superqt's (e.g. `QDoubleSlider.valueChanged`
+    is `fvalueChanged`, which emits floats): these are listed with Qt's name.
+    superqt's signals that a base class rebinds, but `cls` doesn't, are never
+    emitted, and aren't listed.
+    """
+    renames, unused = _renames(cls)
+    aliases = {name: qt_name for qt_name, name in renames.items()}
+    out = {}
+    for name, (args, doc) in _signals(cls):
+        if name not in unused:
+            qt_name = aliases.pop(name, None)
+            out[qt_name or name] = (args, doc, name if qt_name else "")
+    # (bound to the signals of a labeled slider's slider)
+    inner = dict(_signals(cls._slider_class)) if hasattr(cls, "_slider_class") else {}
+    for name, qt_name in aliases.items():
+        if (sig := name.removeprefix("_slider.")) in inner:
+            out[qt_name] = (*inner[sig], "")
+    return out
+
+
+def _renames(cls: type) -> tuple[dict[str, str], set[str]]:
+    """Qt signals that `cls` rebinds, and superqt's that only its bases bind them to.
+
+    Qt's name -> what it's bound to (e.g. `fvalueChanged`, `_slider.slidersMoved`),
+    in `_rename_signals` or `__init__`.
+    """
+    renames: dict[str, str] = {}
+    rebound: set[str] = set()
+    for base in reversed(cls.__mro__):
+        for method in ("_rename_signals", "__init__"):
+            func = vars(base).get(method)
+            if func is None or not base.__module__.startswith("superqt"):
+                continue
+            body = ast.parse(dedent(inspect.getsource(func))).body[0].body  # type: ignore
+            if method == "_rename_signals" and (
+                "super()._rename_signals()" not in map(ast.unparse, body)
+            ):
+                renames = {}
+            for node in body:
+                if not (
+                    isinstance(node, ast.Assign)
+                    and isinstance(node.value, ast.Attribute)
+                    and isinstance(target := node.targets[0], ast.Attribute)
+                    and isinstance(getattr(cls, target.attr, None), Signal)
+                ):
+                    continue
+                renames[target.attr] = ast.unparse(node.value).removeprefix("self.")
+                rebound.add(renames[target.attr])
+    return renames, rebound - set(renames.values())
 
 
 def _comment_above(lines: list[str], index: int) -> str:
