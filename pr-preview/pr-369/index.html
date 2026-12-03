@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="./images/favicon.svg">
-      <meta name="generator" content="zensical-0.1.4">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -2483,7 +2483,7 @@ install one with it:</p>
 <tr>
 <td><code>cmap</code></td>
 <td><a href="https://cmap-docs.readthedocs.io/">cmap</a></td>
-<td><a href="widgets/qcolormap/"><code>QColormapComboBox</code></a>, <a href="widgets/colormap_catalog/"><code>CmapCatalogComboBox</code></a>, <a href="utilities/cmap/">colormap utilities</a></td>
+<td><a href="widgets/qcolormap/"><code>QColormapComboBox</code></a>, <a href="widgets/colormap_catalog/"><code>CmapCatalogComboBox</code></a>, <a href="widgets/qcolormaplineedit/"><code>QColormapLineEdit</code></a>, <a href="utilities/cmap/">colormap utilities</a></td>
 </tr>
 <tr>
 <td><code>quantity</code></td>
@@ -2497,20 +2497,21 @@ install one with it:</p>
 </tr>
 <tr>
 <td><code>font-fa5</code>, <code>font-fa6</code></td>
-<td>Font Awesome 5 or 6</td>
+<td><code>fonticon-fontawesome5</code> or <code>fonticon-fontawesome6</code></td>
 <td><a href="utilities/icons/fonticon/">font icons</a></td>
 </tr>
 <tr>
 <td><code>font-mi6</code>, <code>font-mi7</code></td>
-<td>Material Design Icons 6 or 7</td>
+<td><code>fonticon-materialdesignicons6</code> or <code>fonticon-materialdesignicons7</code></td>
 <td><a href="utilities/icons/fonticon/">font icons</a></td>
 </tr>
 </tbody>
 </table>
-<p>conda doesn't have extras: install the packages themselves from conda-forge
-(<code>cmap</code>, <code>pint</code>, <code>fonticon-fontawesome5</code>, <code>fonticon-fontawesome6</code>,
-<code>fonticon-materialdesignicons6</code>, <code>fonticon-materialdesignicons7</code>). superqt's
-conda package already includes pyconify.</p>
+<p>conda doesn't have extras: install the packages themselves from conda-forge (as
+in <code>conda install -c conda-forge superqt cmap</code>). superqt's conda package already
+includes pyconify.</p>
+<p><a href="utilities/images/"><code>qimage_to_array</code></a> also needs NumPy, which no extra
+installs.</p>
 <p>superqt is tested on macOS, Windows, and Linux, with Python 3.11 and later, and
 with PyQt5 (5.15), PyQt6, and PySide6.</p>
 <h2 id="widgets">Widgets<a class="headerlink" href="#widgets" title="Permanent link">&para;</a></h2>
