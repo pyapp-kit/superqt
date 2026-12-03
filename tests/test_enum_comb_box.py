@@ -134,6 +134,14 @@ def test_no_enum(qtbot):
     assert enum.currentEnum() is None
 
 
+def test_set_enum_class_none(qtbot):
+    enum = QEnumComboBox(enum_class=Enum1)
+    qtbot.addWidget(enum)
+    enum.setEnumClass(None)
+    assert enum.enumClass() is None
+    assert enum.count() == 0
+
+
 def test_prohibited_methods(qtbot):
     enum = QEnumComboBox(enum_class=Enum1)
     qtbot.addWidget(enum)
