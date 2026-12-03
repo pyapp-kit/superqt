@@ -231,6 +231,9 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
 
         old_layout = self.layout()
         if old_layout is not None:
+            # When the label is hidden (NoLabel), it's not in the new layout, so
+            # remove it from the old one first, or the line below deletes it.
+            old_layout.removeWidget(self._label)
             QWidget().setLayout(old_layout)
 
         layout.setContentsMargins(*marg)

@@ -29,6 +29,17 @@ def test_slider_connect_works(qtbot):
     slider._label.editingFinished.emit()
 
 
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+def test_edge_label_position_no_label(cls, qtbot):
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelPosition(cls.LabelPosition.NoLabel)
+    slider.setValue(20)  # (used to raise: the label had been deleted)
+    slider.setEdgeLabelPosition(cls.LabelPosition.LabelsRight)
+    slider.setValue(30)
+    assert slider._label.value() == 30
+
+
 def _assert_types(args: Iterable[Any], type_: type):
     # sourcery skip: comprehension-to-generator
     assert all(isinstance(v, type_) for v in args), "invalid type"
