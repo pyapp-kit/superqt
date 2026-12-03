@@ -74,6 +74,18 @@ def test_locking(qtbot):
     assert wdg1._toggle_btn.isChecked()
 
 
+def test_locking_expanded(qtbot):
+    wdg = QCollapsible()
+    qtbot.addWidget(wdg)
+    wdg.expand(animate=False)
+    wdg.setLocked(True)
+    assert wdg.isExpanded()
+    wdg.setLocked(False)
+    assert wdg.isExpanded()
+    wdg.toggleButton().click()
+    assert not wdg.isExpanded()
+
+
 def test_changing_animation_settings(qtbot):
     """Quick test for changing animation settings"""
     wdg = QCollapsible()
