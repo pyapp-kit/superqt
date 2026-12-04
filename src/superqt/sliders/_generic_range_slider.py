@@ -46,6 +46,7 @@ from ._generic_slider import (
     SC_TICKMARKS,
     _GenericSlider,
     _mac_patch_unneeded,
+    _pop_py_properties,
 )
 
 if TYPE_CHECKING:
@@ -91,6 +92,8 @@ class _GenericRangeSlider(_GenericSlider):
         self._parts: _Parts | None = None  # (see `_partsFor`)
         self._painting = False
 
+        # (popped here, so that they are applied after the defaults set below)
+        properties = _pop_py_properties(kwargs)
         super().__init__(*args, **kwargs)
 
         # list of values
@@ -112,6 +115,7 @@ class _GenericRangeSlider(_GenericSlider):
         self._should_draw_bar = True
 
         self.setStyleSheet("")
+        self._setPyProperties(properties)
 
     def _rename_signals(self) -> None:
         self.valueChanged = self.valuesChanged

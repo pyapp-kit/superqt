@@ -374,3 +374,26 @@ def test_set_range_with_nonlist_value_does_not_emit_valuechanged(qtbot):
 
     mock.assert_not_called()
     mock.reset_mock()
+
+
+@pytest.mark.parametrize("cls", [QRangeSlider, QDoubleRangeSlider])
+def test_slider_init_with_property_kwargs(qtbot, cls):
+    # value before maximum: the value must be bounded by the final range
+    slider = cls(
+        Qt.Orientation.Horizontal,
+        value=(120, 150),
+        minimum=10,
+        maximum=200,
+        singleStep=2,
+        pageStep=20,
+        toolTip="tip",
+    )
+    qtbot.addWidget(slider)
+    assert slider.orientation() == Qt.Orientation.Horizontal
+    assert slider.minimum() == 10
+    assert slider.maximum() == 200
+    assert slider.value() == (120, 150)
+    assert slider.sliderPosition() == (120, 150)
+    assert slider.singleStep() == 2
+    assert slider.pageStep() == 20
+    assert slider.toolTip() == "tip"
