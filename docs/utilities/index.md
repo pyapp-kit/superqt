@@ -24,12 +24,12 @@ superqt has two ways to create icons from icon libraries: see
 
 | Object | Description |
 | --- | --- |
-| [`thread_worker`](threading.md#superqt.utils.thread_worker) | Decorator that makes a function, or generator, run in another thread when called. |
+| [`thread_worker`](threading.md#superqt.utils.thread_worker) | Decorator that makes a function, or generator, return a worker that runs it in another thread. |
 | [`create_worker`](threading.md#superqt.utils.create_worker) | Create a worker that runs a function, or generator, in another thread. |
 | [`FunctionWorker`](threading.md#superqt.utils.FunctionWorker) | `QRunnable` with signals, that runs a function. |
 | [`GeneratorWorker`](threading.md#superqt.utils.GeneratorWorker) | `QRunnable` with signals, that runs a generator (and can be paused, resumed, and sent values). |
 | [`WorkerBase`](threading.md#superqt.utils.WorkerBase) | Base class of the workers. |
-| [`new_worker_qthread`](threading.md#superqt.utils.new_worker_qthread) | Run a `QObject` worker in a new `QThread`. |
+| [`new_worker_qthread`](threading.md#superqt.utils.new_worker_qthread) | Create a `QObject` worker, and a new `QThread` to run it in. |
 | [`ensure_main_thread`](thread_decorators.md#superqt.utils.ensure_main_thread) | Decorator that makes a function run in the main thread. |
 | [`ensure_object_thread`](thread_decorators.md#superqt.utils.ensure_object_thread) | Decorator that makes a `QObject` method run in the object's thread. |
 

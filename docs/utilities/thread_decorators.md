@@ -71,7 +71,11 @@ default), and then raises a `TimeoutError`.
 ```python
 from concurrent.futures import Future
 
+from qtpy.QtWidgets import QApplication
+
 from superqt import ensure_main_thread
+
+app = QApplication([])
 
 
 @ensure_main_thread
@@ -93,6 +97,9 @@ assert isinstance(get_one(), Future)
 assert get_two() == 2
 assert get_three() == 3
 ```
+
+(Called from the main thread, as here, these functions run right away, so
+nothing waits. The waiting happens when they're called from another thread.)
 
 ## API
 

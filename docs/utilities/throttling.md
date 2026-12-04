@@ -48,7 +48,8 @@ slider.valueChanged.connect(save_settings)
 The decorated function is called with the arguments of the last call that it
 combined. The `QSignalThrottler` and `QSignalDebouncer` objects do the same for
 signals: connect a signal to their `throttle()` slot, and their `triggered`
-signal is emitted at the throttled (or debounced) rate:
+signal is emitted at the throttled (or debounced) rate (`triggered` has no
+arguments):
 
 ```python
 from superqt.utils import QSignalThrottler
