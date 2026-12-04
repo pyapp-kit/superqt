@@ -57,7 +57,7 @@ font-fa5 = ["fonticon-fontawesome5>=5.15.4"]
 font-fa6 = ["fonticon-fontawesome6>=6.4.0"]
 font-mi6 = ["fonticon-materialdesignicons6>=6.9.96"]
 font-mi7 = ["fonticon-materialdesignicons7>=7.2.96"]
-iconify = ["pyconify >=0.1.4"]
+iconify = ["pyconify >=0.1.6"]
 pyqt5 = [
     "PyQt5>=5.15.10",
     "pyqt5-qt5>=5.15.16; sys_platform != 'win32'",

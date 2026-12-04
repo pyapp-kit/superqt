@@ -547,8 +547,8 @@ class QFontIconStore(QObject):
         setText(glyph)
 
     def font(self, font_prefix: str, size: int | None = None) -> QFont:
-        """Create QFont for `font_prefix`."""
-        font_key, _ = font_prefix.split(".", maxsplit=1)
+        """Create QFont for `font_prefix` (or for the font of a glyph key)."""
+        font_key = font_prefix.split(".", maxsplit=1)[0]
         family, style = self._key2family(font_key)
         font = QFont()
         font.setFamily(family)

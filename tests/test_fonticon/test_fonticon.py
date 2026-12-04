@@ -4,7 +4,7 @@ import pytest
 from qtpy.QtGui import QColor, QIcon, QPixmap
 from qtpy.QtWidgets import QPushButton
 
-from superqt.fonticon import icon, pulse, setTextIcon, spin
+from superqt.fonticon import font, icon, pulse, setTextIcon, spin
 from superqt.fonticon._qfont_icon import QFontIconStore, _ensure_identifier
 
 TEST_PREFIX = "ico"
@@ -54,6 +54,11 @@ def test_font_icon_works(full_store):
     with pytest.raises(ValueError) as err:
         icon(f"{TEST_PREFIX}.smelly")  # bad name
         assert "Font 'test (Regular)' has no glyph with the key 'smelly'" in str(err)
+
+
+def test_font(full_store):
+    assert font(TEST_PREFIX).family() == font(TEST_GLYPHKEY).family()
+    assert font(TEST_PREFIX, 20).pixelSize() == 20
 
 
 def test_on_button(full_store, qtbot):
