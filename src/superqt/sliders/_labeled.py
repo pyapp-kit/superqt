@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, overload
 
 from qtpy import QtGui
 from qtpy.QtCore import Property, QPoint, QSize, Qt, Signal
-from qtpy.QtGui import QDoubleValidator, QFontMetrics, QValidator
+from qtpy.QtGui import QDoubleValidator, QFocusEvent, QFont, QFontMetrics, QValidator
 from qtpy.QtWidgets import (
     QAbstractSlider,
     QBoxLayout,
@@ -231,6 +231,9 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
 
         old_layout = self.layout()
         if old_layout is not None:
+            # When the label is hidden (NoLabel), it's not in the new layout, so
+            # remove it from the old one first, or the line below deletes it.
+            old_layout.removeWidget(self._label)
             QWidget().setLayout(old_layout)
 
         layout.setContentsMargins(*marg)
@@ -613,6 +616,7 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
             self._handle_labels.clear()
             for n, val in enumerate(self._slider.value()):
                 s = SliderLabel(self._slider, parent=self, index=n)
+                s.setDecimals(self._min_label.decimals())
                 s._clamp_values = not self._expand_range_on_handle_edit
                 s.valueEdited.connect(self._on_slider_label_edited)
                 s.editingFinished.connect(self.editingFinished)
@@ -709,6 +713,12 @@ class SliderLabel(QLineEdit):
         self._max = slider.maximum()
         self._value = self._min
         self._decimals = -1
+        # use digits of equal width, so the text doesn't shift as the value changes
+        # (`setFeature` is new in Qt 6.7)
+        font = self.font()
+        if hasattr(font, "setFeature"):
+            font.setFeature(QFont.Tag("tnum"), 1)
+            self.setFont(font)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.setMode(EdgeLabelMode.LabelIsValue)
         self.setDecimals(0)  # calls updateText
@@ -804,6 +814,9 @@ class SliderLabel(QLineEdit):
 
     def updateText(self) -> None:
         text = self._format_value(self._value)
+        # add the prefix and suffix, except while the user is editing the number
+        if not self.hasFocus():
+            text = f"{self._prefix}{text}{self._suffix}"
         self.setText(text)
         if self._mode == EdgeLabelMode.LabelIsRange:
             self._update_size()
@@ -829,6 +842,7 @@ class SliderLabel(QLineEdit):
 
     def setPrefix(self, prefix: str) -> None:
         self._prefix = prefix
+        self.updateText()
         self._update_size()
 
     def suffix(self) -> str:
@@ -836,6 +850,7 @@ class SliderLabel(QLineEdit):
 
     def setSuffix(self, suffix: str) -> None:
         self._suffix = suffix
+        self.updateText()
         self._update_size()
 
     # --------------- private ----------------
@@ -880,6 +895,15 @@ class SliderLabel(QLineEdit):
         if input_ and "." in input_ and self.decimals() < 1:
             return QValidator.State.Invalid, input_, len(input_)
         return super().validate(input_, pos)
+
+    def focusInEvent(self, event: QFocusEvent) -> None:
+        super().focusInEvent(event)
+        # the user is about to edit the number: remove the prefix and suffix
+        self.setText(self._format_value(self._value))
+
+    def focusOutEvent(self, event: QFocusEvent) -> None:
+        super().focusOutEvent(event)
+        self.updateText()
 
     def showEvent(self, event: Any) -> None:
         # need to update size after showing
