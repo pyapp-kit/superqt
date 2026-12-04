@@ -3083,7 +3083,7 @@ describes them in more depth.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Whether the worker has been started.</p>
+        <p>Whether the worker is running (it's been started, and hasn't finished).</p>
 
     </div>
 
@@ -3169,7 +3169,7 @@ method (except with good reason), and instead should implement
         <p>Main method to execute the worker.</p>
 <p>The end-user should never need to call this function.
 But subclasses must implement this method (See
-<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;work&lt;/span&gt;" href="./#superqt.utils.GeneratorWorker.work"><code>GeneratorFunction.work</code></a> for
+<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;work&lt;/span&gt;" href="./#superqt.utils.GeneratorWorker.work"><code>GeneratorWorker.work</code></a> for
 an example implementation). Minimally, it should check <code>self.abort_requested</code>
 periodically and exit if True.</p>
 
@@ -3177,15 +3177,10 @@ periodically and exit if True.</p>
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="language-python highlight"><pre><span></span><code><span id="superqt.utils.WorkerBase.work--__span-0-1"><a id="superqt.utils.WorkerBase.work--__codelineno-0-1" name="superqt.utils.WorkerBase.work--__codelineno-0-1" href="#superqt.utils.WorkerBase.work--__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyWorker</span><span class="p">(</span><span class="n">WorkerBase</span><span class="p">):</span>
 </span><span id="superqt.utils.WorkerBase.work--__span-0-2"><a id="superqt.utils.WorkerBase.work--__codelineno-0-2" name="superqt.utils.WorkerBase.work--__codelineno-0-2" href="#superqt.utils.WorkerBase.work--__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-3"><a id="superqt.utils.WorkerBase.work--__codelineno-0-3" name="superqt.utils.WorkerBase.work--__codelineno-0-3" href="#superqt.utils.WorkerBase.work--__codelineno-0-3"></a>        <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-4"><a id="superqt.utils.WorkerBase.work--__codelineno-0-4" name="superqt.utils.WorkerBase.work--__codelineno-0-4" href="#superqt.utils.WorkerBase.work--__codelineno-0-4"></a>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-5"><a id="superqt.utils.WorkerBase.work--__codelineno-0-5" name="superqt.utils.WorkerBase.work--__codelineno-0-5" href="#superqt.utils.WorkerBase.work--__codelineno-0-5"></a>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">abort_requested</span><span class="p">:</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-6"><a id="superqt.utils.WorkerBase.work--__codelineno-0-6" name="superqt.utils.WorkerBase.work--__codelineno-0-6" href="#superqt.utils.WorkerBase.work--__codelineno-0-6"></a>                <span class="bp">self</span><span class="o">.</span><span class="n">aborted</span><span class="o">.</span><span class="n">emit</span><span class="p">()</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-7"><a id="superqt.utils.WorkerBase.work--__codelineno-0-7" name="superqt.utils.WorkerBase.work--__codelineno-0-7" href="#superqt.utils.WorkerBase.work--__codelineno-0-7"></a>                <span class="k">break</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-8"><a id="superqt.utils.WorkerBase.work--__codelineno-0-8" name="superqt.utils.WorkerBase.work--__codelineno-0-8" href="#superqt.utils.WorkerBase.work--__codelineno-0-8"></a>            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-9"><a id="superqt.utils.WorkerBase.work--__codelineno-0-9" name="superqt.utils.WorkerBase.work--__codelineno-0-9" href="#superqt.utils.WorkerBase.work--__codelineno-0-9"></a>            <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="n">max_iters</span><span class="p">:</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-10"><a id="superqt.utils.WorkerBase.work--__codelineno-0-10" name="superqt.utils.WorkerBase.work--__codelineno-0-10" href="#superqt.utils.WorkerBase.work--__codelineno-0-10"></a>                <span class="k">break</span>
-</span><span id="superqt.utils.WorkerBase.work--__span-0-11"><a id="superqt.utils.WorkerBase.work--__codelineno-0-11" name="superqt.utils.WorkerBase.work--__codelineno-0-11" href="#superqt.utils.WorkerBase.work--__codelineno-0-11"></a>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+</span><span id="superqt.utils.WorkerBase.work--__span-0-3"><a id="superqt.utils.WorkerBase.work--__codelineno-0-3" name="superqt.utils.WorkerBase.work--__codelineno-0-3" href="#superqt.utils.WorkerBase.work--__codelineno-0-3"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+</span><span id="superqt.utils.WorkerBase.work--__span-0-4"><a id="superqt.utils.WorkerBase.work--__codelineno-0-4" name="superqt.utils.WorkerBase.work--__codelineno-0-4" href="#superqt.utils.WorkerBase.work--__codelineno-0-4"></a>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">abort_requested</span><span class="p">:</span>
+</span><span id="superqt.utils.WorkerBase.work--__span-0-5"><a id="superqt.utils.WorkerBase.work--__codelineno-0-5" name="superqt.utils.WorkerBase.work--__codelineno-0-5" href="#superqt.utils.WorkerBase.work--__codelineno-0-5"></a>                <span class="k">break</span>
+</span><span id="superqt.utils.WorkerBase.work--__span-0-6"><a id="superqt.utils.WorkerBase.work--__codelineno-0-6" name="superqt.utils.WorkerBase.work--__codelineno-0-6" href="#superqt.utils.WorkerBase.work--__codelineno-0-6"></a>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
 </span></code></pre></div>
 
 
@@ -3234,7 +3229,7 @@ periodically and exit if True.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Ask all workers to quit, and wait up to <code>msec</code> for quit.</p>
+        <p>Ask all workers to quit, and wait up to <code>msecs</code> for quit.</p>
 <p>Attempts to clean up all running workers by calling <code>worker.quit()</code>
 method.  Any workers in the <code>WorkerBase._worker_set</code> set will have this
 method.</p>
@@ -3431,7 +3426,7 @@ generator syntax in the original function.</p>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#callable">callable</a></code>)
           –
           <div class="doc-md-description">
-            <p>The function being run in another thread.  May be a generator function.</p>
+            <p>The generator function to run in another thread.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3664,12 +3659,11 @@ there IS NO Qt event loop running in the other thread to hook into)</p>
 
     <div class="doc doc-contents first">
 
-        <p>Decorator that runs a function in a separate thread when called.</p>
+        <p>Decorator that makes a function return a worker that runs it in another thread.</p>
 <p>When called, the decorated function returns a
 <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;WorkerBase&lt;/span&gt;" href="./#superqt.utils.WorkerBase"><code>WorkerBase</code></a>.  See
 <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_worker&lt;/span&gt;" href="./#superqt.utils.create_worker"><code>create_worker</code></a> for additional keyword arguments that
-can be used
-when calling the function.</p>
+can be used when calling the function.</p>
 <p>The returned worker will have these signals:</p>
 <ul>
 <li><strong>started</strong>: emitted when the work is started</li>
@@ -3691,9 +3685,9 @@ provide these signals:</p>
 <p>And these methods:</p>
 <ul>
 <li><strong>quit</strong>: ask the thread to quit</li>
-<li><strong>toggle_paused</strong>: toggle the running state of the thread.</li>
+<li><strong>toggle_pause</strong>: toggle the running state of the thread.</li>
 <li><strong>send</strong>: send a value into the generator.  (This requires that your
-  decorator function uses the <code>value = yield</code> syntax)</li>
+  decorated function uses the <code>value = yield</code> syntax)</li>
 </ul>
 
 
@@ -3717,9 +3711,9 @@ may be a generator function.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Whether to immediaetly start the thread.  If False, the returned worker
+            <p>Whether to immediately start the thread.  If False, the returned worker
 must be manually started with <code>worker.start()</code>. by default it will be
-<code>False</code> if the <code>_connect</code> argument is <code>None</code>, otherwise <code>True</code>.</p>
+<code>False</code> if the <code>connect</code> argument is <code>None</code>, otherwise <code>True</code>.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3767,7 +3761,7 @@ reraised in the main thread (makes debugging significantly easier).</p>
               <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#callable">callable</a></code>
           –
           <div class="doc-md-description">
-            <p>function that creates a worker, puts it in a new thread and returns
+            <p>function that creates a worker (and starts it, if <code>start_thread</code>) and returns
 the worker instance.</p>
           </div>
         </li>
@@ -3782,18 +3776,19 @@ the worker instance.</p>
 </span><span id="superqt.utils.thread_worker--__span-0-5"><a id="superqt.utils.thread_worker--__codelineno-0-5" name="superqt.utils.thread_worker--__codelineno-0-5" href="#superqt.utils.thread_worker--__codelineno-0-5"></a>    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">end</span><span class="p">:</span>
 </span><span id="superqt.utils.thread_worker--__span-0-6"><a id="superqt.utils.thread_worker--__codelineno-0-6" name="superqt.utils.thread_worker--__codelineno-0-6" href="#superqt.utils.thread_worker--__codelineno-0-6"></a>        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
 </span><span id="superqt.utils.thread_worker--__span-0-7"><a id="superqt.utils.thread_worker--__codelineno-0-7" name="superqt.utils.thread_worker--__codelineno-0-7" href="#superqt.utils.thread_worker--__codelineno-0-7"></a>        <span class="k">yield</span> <span class="n">i</span>
-</span><span id="superqt.utils.thread_worker--__span-0-8"><a id="superqt.utils.thread_worker--__codelineno-0-8" name="superqt.utils.thread_worker--__codelineno-0-8" href="#superqt.utils.thread_worker--__codelineno-0-8"></a>
-</span><span id="superqt.utils.thread_worker--__span-0-9"><a id="superqt.utils.thread_worker--__codelineno-0-9" name="superqt.utils.thread_worker--__codelineno-0-9" href="#superqt.utils.thread_worker--__codelineno-0-9"></a>    <span class="c1"># do teardown</span>
-</span><span id="superqt.utils.thread_worker--__span-0-10"><a id="superqt.utils.thread_worker--__codelineno-0-10" name="superqt.utils.thread_worker--__codelineno-0-10" href="#superqt.utils.thread_worker--__codelineno-0-10"></a>    <span class="k">return</span> <span class="s2">"anything"</span>
-</span><span id="superqt.utils.thread_worker--__span-0-11"><a id="superqt.utils.thread_worker--__codelineno-0-11" name="superqt.utils.thread_worker--__codelineno-0-11" href="#superqt.utils.thread_worker--__codelineno-0-11"></a>
+</span><span id="superqt.utils.thread_worker--__span-0-8"><a id="superqt.utils.thread_worker--__codelineno-0-8" name="superqt.utils.thread_worker--__codelineno-0-8" href="#superqt.utils.thread_worker--__codelineno-0-8"></a>        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="superqt.utils.thread_worker--__span-0-9"><a id="superqt.utils.thread_worker--__codelineno-0-9" name="superqt.utils.thread_worker--__codelineno-0-9" href="#superqt.utils.thread_worker--__codelineno-0-9"></a>
+</span><span id="superqt.utils.thread_worker--__span-0-10"><a id="superqt.utils.thread_worker--__codelineno-0-10" name="superqt.utils.thread_worker--__codelineno-0-10" href="#superqt.utils.thread_worker--__codelineno-0-10"></a>    <span class="c1"># do teardown</span>
+</span><span id="superqt.utils.thread_worker--__span-0-11"><a id="superqt.utils.thread_worker--__codelineno-0-11" name="superqt.utils.thread_worker--__codelineno-0-11" href="#superqt.utils.thread_worker--__codelineno-0-11"></a>    <span class="k">return</span> <span class="s2">"anything"</span>
 </span><span id="superqt.utils.thread_worker--__span-0-12"><a id="superqt.utils.thread_worker--__codelineno-0-12" name="superqt.utils.thread_worker--__codelineno-0-12" href="#superqt.utils.thread_worker--__codelineno-0-12"></a>
-</span><span id="superqt.utils.thread_worker--__span-0-13"><a id="superqt.utils.thread_worker--__codelineno-0-13" name="superqt.utils.thread_worker--__codelineno-0-13" href="#superqt.utils.thread_worker--__codelineno-0-13"></a><span class="c1"># call the function to start running in another thread.</span>
-</span><span id="superqt.utils.thread_worker--__span-0-14"><a id="superqt.utils.thread_worker--__codelineno-0-14" name="superqt.utils.thread_worker--__codelineno-0-14" href="#superqt.utils.thread_worker--__codelineno-0-14"></a><span class="n">worker</span> <span class="o">=</span> <span class="n">long_function</span><span class="p">()</span>
-</span><span id="superqt.utils.thread_worker--__span-0-15"><a id="superqt.utils.thread_worker--__codelineno-0-15" name="superqt.utils.thread_worker--__codelineno-0-15" href="#superqt.utils.thread_worker--__codelineno-0-15"></a>
-</span><span id="superqt.utils.thread_worker--__span-0-16"><a id="superqt.utils.thread_worker--__codelineno-0-16" name="superqt.utils.thread_worker--__codelineno-0-16" href="#superqt.utils.thread_worker--__codelineno-0-16"></a><span class="c1"># connect signals here if desired... or they may be added using the</span>
-</span><span id="superqt.utils.thread_worker--__span-0-17"><a id="superqt.utils.thread_worker--__codelineno-0-17" name="superqt.utils.thread_worker--__codelineno-0-17" href="#superqt.utils.thread_worker--__codelineno-0-17"></a><span class="c1"># `connect` argument in the `@thread_worker` decorator... in which</span>
-</span><span id="superqt.utils.thread_worker--__span-0-18"><a id="superqt.utils.thread_worker--__codelineno-0-18" name="superqt.utils.thread_worker--__codelineno-0-18" href="#superqt.utils.thread_worker--__codelineno-0-18"></a><span class="c1"># case the worker will start immediately when long_function() is called</span>
-</span><span id="superqt.utils.thread_worker--__span-0-19"><a id="superqt.utils.thread_worker--__codelineno-0-19" name="superqt.utils.thread_worker--__codelineno-0-19" href="#superqt.utils.thread_worker--__codelineno-0-19"></a><span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</span><span id="superqt.utils.thread_worker--__span-0-13"><a id="superqt.utils.thread_worker--__codelineno-0-13" name="superqt.utils.thread_worker--__codelineno-0-13" href="#superqt.utils.thread_worker--__codelineno-0-13"></a>
+</span><span id="superqt.utils.thread_worker--__span-0-14"><a id="superqt.utils.thread_worker--__codelineno-0-14" name="superqt.utils.thread_worker--__codelineno-0-14" href="#superqt.utils.thread_worker--__codelineno-0-14"></a><span class="c1"># call the function to create a worker (it doesn't run until it's started)</span>
+</span><span id="superqt.utils.thread_worker--__span-0-15"><a id="superqt.utils.thread_worker--__codelineno-0-15" name="superqt.utils.thread_worker--__codelineno-0-15" href="#superqt.utils.thread_worker--__codelineno-0-15"></a><span class="n">worker</span> <span class="o">=</span> <span class="n">long_function</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+</span><span id="superqt.utils.thread_worker--__span-0-16"><a id="superqt.utils.thread_worker--__codelineno-0-16" name="superqt.utils.thread_worker--__codelineno-0-16" href="#superqt.utils.thread_worker--__codelineno-0-16"></a>
+</span><span id="superqt.utils.thread_worker--__span-0-17"><a id="superqt.utils.thread_worker--__codelineno-0-17" name="superqt.utils.thread_worker--__codelineno-0-17" href="#superqt.utils.thread_worker--__codelineno-0-17"></a><span class="c1"># connect signals here if desired... or they may be added using the</span>
+</span><span id="superqt.utils.thread_worker--__span-0-18"><a id="superqt.utils.thread_worker--__codelineno-0-18" name="superqt.utils.thread_worker--__codelineno-0-18" href="#superqt.utils.thread_worker--__codelineno-0-18"></a><span class="c1"># `connect` argument in the `@thread_worker` decorator... in which</span>
+</span><span id="superqt.utils.thread_worker--__span-0-19"><a id="superqt.utils.thread_worker--__codelineno-0-19" name="superqt.utils.thread_worker--__codelineno-0-19" href="#superqt.utils.thread_worker--__codelineno-0-19"></a><span class="c1"># case the worker will start immediately when long_function() is called</span>
+</span><span id="superqt.utils.thread_worker--__span-0-20"><a id="superqt.utils.thread_worker--__codelineno-0-20" name="superqt.utils.thread_worker--__codelineno-0-20" href="#superqt.utils.thread_worker--__codelineno-0-20"></a><span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 </span></code></pre></div>
 
 
@@ -3874,7 +3869,7 @@ subclass of <code>WorkerBase</code>, which defines a standard set of signals and
 )
           –
           <div class="doc-md-description">
-            <p>Whether to immediaetly start the thread.  If False, the returned worker
+            <p>Whether to immediately start the thread.  If False, the returned worker
 must be manually started with <code>worker.start()</code>. by default it will be
 <code>False</code> if the <code>_connect</code> argument is <code>None</code>, otherwise <code>True</code>.</p>
           </div>
@@ -3999,7 +3994,12 @@ will have a <code>.start()</code> method that can be used to start the thread.</
     <div class="doc doc-contents first">
 
         <p>Convenience function to start a worker in a <code>QThread</code>.</p>
-<p>thread, not as the actual code or object that runs in that
+<p>In most cases, the <code>@thread_worker</code> decorator is sufficient and preferable.
+But this allows the user to completely customize the Worker object.
+However, they must then maintain control over the thread and clean up
+appropriately.</p>
+<p>A QThread object is not a thread! It should be thought of as a class to
+<em>manage</em> a thread, not as the actual code or object that runs in that
 thread.  The QThread object is created on the main thread and lives there.</p>
 <p>Worker objects which derive from QObject are the things that actually do
 the work. They can be moved to a QThread as is done here.</p>
@@ -4008,7 +4008,7 @@ the work. They can be moved to a QThread as is done here.</p>
 <p>While the signals/slots syntax of the worker looks very similar to
 standard "single-threaded" signals &amp; slots, note that inter-thread
 signals and slots (automatically) use an event-based QueuedConnection, while
-intra-thread signals use a DirectConnection. See <a href="https://doc.qt.io/qt-6/threads-qobject.html#signals-and-slots-across-threads&gt;">Signals and Slots Across
+intra-thread signals use a DirectConnection. See <a href="https://doc.qt.io/qt-6/threads-qobject.html#signals-and-slots-across-threads">Signals and Slots Across
 Threads</a></p>
 </details>
 
@@ -4067,10 +4067,10 @@ worker.incremented.connect(myfunc)</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-<b><code>worker</code></b> (              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;WorkerBase&lt;/span&gt; (&lt;code&gt;superqt.utils._qthreading.WorkerBase&lt;/code&gt;)" href="./#superqt.utils.WorkerBase">WorkerBase</a></code>
+<b><code>worker</code></b> (              <code><span title="qtpy.QtCore.QObject">QObject</span></code>
 )          –
           <div class="doc-md-description">
-            <p>The created worker.</p>
+            <p>The created instance of <code>Worker</code>.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">

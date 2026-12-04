@@ -2512,7 +2512,7 @@
 <tbody>
 <tr>
 <td><a href="threading/#superqt.utils.thread_worker"><code>thread_worker</code></a></td>
-<td>Decorator that makes a function, or generator, run in another thread when called.</td>
+<td>Decorator that makes a function, or generator, return a worker that runs it in another thread.</td>
 </tr>
 <tr>
 <td><a href="threading/#superqt.utils.create_worker"><code>create_worker</code></a></td>
@@ -2532,7 +2532,7 @@
 </tr>
 <tr>
 <td><a href="threading/#superqt.utils.new_worker_qthread"><code>new_worker_qthread</code></a></td>
-<td>Run a <code>QObject</code> worker in a new <code>QThread</code>.</td>
+<td>Create a <code>QObject</code> worker, and a new <code>QThread</code> to run it in.</td>
 </tr>
 <tr>
 <td><a href="thread_decorators/#superqt.utils.ensure_main_thread"><code>ensure_main_thread</code></a></td>

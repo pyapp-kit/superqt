@@ -2923,7 +2923,8 @@ tick is a call, and the value is what the last call received:</p>
 <p>The decorated function is called with the arguments of the last call that it
 combined. The <code>QSignalThrottler</code> and <code>QSignalDebouncer</code> objects do the same for
 signals: connect a signal to their <code>throttle()</code> slot, and their <code>triggered</code>
-signal is emitted at the throttled (or debounced) rate:</p>
+signal is emitted at the throttled (or debounced) rate (<code>triggered</code> has no
+arguments):</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">superqt.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">QSignalThrottler</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">throttler</span> <span class="o">=</span> <span class="n">QSignalThrottler</span><span class="p">()</span>
@@ -2977,11 +2978,13 @@ signal is emitted at the throttled (or debounced) rate:</p>
 
         <p>Creates a throttled function that invokes func at most once per timeout.</p>
 <p>The throttled function comes with a <code>cancel</code> method to cancel delayed func
-invocations and a <code>flush</code> method to immediately invoke them. Options
-to indicate whether func should be invoked on the leading and/or trailing
-edge of the wait timeout. The func is invoked with the last arguments provided
-to the throttled function. Subsequent calls to the throttled function return
-the result of the last func invocation.</p>
+invocations and a <code>flush</code> method to immediately invoke them. <code>leading</code> sets
+whether func is also invoked on the leading edge of the wait timeout (it's
+always invoked on the trailing edge, if it was called during the timeout). The
+func is invoked with the <em>last</em> arguments provided to the throttled function.
+Each call to the throttled function returns a <code>Future</code> for the result of the
+invocation it leads to; calls that are superseded by a later call (before func
+is invoked) get a cancelled <code>Future</code>.</p>
 <p>This decorator may be used with or without parameters.</p>
 
 
@@ -3025,12 +3028,14 @@ by default True</p>
 )
           –
           <div class="doc-md-description">
-            <p>The timer type. by default <code>Qt.TimerType.PreciseTimer</code>
-One of:
-    - <code>Qt.PreciseTimer</code>: Precise timers try to keep millisecond accuracy
-    - <code>Qt.CoarseTimer</code>: Coarse timers try to keep accuracy within 5% of the
-      desired interval
-    - <code>Qt.VeryCoarseTimer</code>: Very coarse timers only keep full second accuracy</p>
+            <p>The timer type, by default <code>Qt.TimerType.PreciseTimer</code>. One of:</p>
+<ul>
+<li><code>Qt.TimerType.PreciseTimer</code>: Precise timers try to keep millisecond accuracy</li>
+<li><code>Qt.TimerType.CoarseTimer</code>: Coarse timers try to keep accuracy within 5% of
+  the desired interval</li>
+<li><code>Qt.TimerType.VeryCoarseTimer</code>: Very coarse timers only keep full second
+  accuracy</li>
+</ul>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3097,11 +3102,13 @@ for cleaning data</p>
 <p><code>func</code> will not be invoked until <code>timeout</code> ms have elapsed since the last time
 the debounced function was invoked.</p>
 <p>The debounced function comes with a <code>cancel</code> method to cancel delayed func
-invocations and a <code>flush</code> method to immediately invoke them. Options
-indicate whether func should be invoked on the leading and/or trailing edge
-of the wait timeout. The func is invoked with the <em>last</em> arguments provided to
-the debounced function. Subsequent calls to the debounced function return the
-result of the last <code>func</code> invocation.</p>
+invocations and a <code>flush</code> method to immediately invoke them. <code>leading</code> sets
+whether func is also invoked on the leading edge of the wait timeout (it's
+always invoked on the trailing edge, if it was called during the timeout). The
+func is invoked with the <em>last</em> arguments provided to the debounced function.
+Each call to the debounced function returns a <code>Future</code> for the result of the
+invocation it leads to; calls that are superseded by a later call (before func
+is invoked) get a cancelled <code>Future</code>.</p>
 <p>This decorator may be used with or without parameters.</p>
 
 
@@ -3114,7 +3121,7 @@ result of the last <code>func</code> invocation.</p>
 )
           –
           <div class="doc-md-description">
-            <p>A function to throttle</p>
+            <p>A function to debounce</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3145,12 +3152,14 @@ by default False</p>
 )
           –
           <div class="doc-md-description">
-            <p>The timer type. by default <code>Qt.TimerType.PreciseTimer</code>
-One of:
-    - <code>Qt.PreciseTimer</code>: Precise timers try to keep millisecond accuracy
-    - <code>Qt.CoarseTimer</code>: Coarse timers try to keep accuracy within 5% of the
-      desired interval
-    - <code>Qt.VeryCoarseTimer</code>: Very coarse timers only keep full second accuracy</p>
+            <p>The timer type, by default <code>Qt.TimerType.PreciseTimer</code>. One of:</p>
+<ul>
+<li><code>Qt.TimerType.PreciseTimer</code>: Precise timers try to keep millisecond accuracy</li>
+<li><code>Qt.TimerType.CoarseTimer</code>: Coarse timers try to keep accuracy within 5% of
+  the desired interval</li>
+<li><code>Qt.TimerType.VeryCoarseTimer</code>: Very coarse timers only keep full second
+  accuracy</li>
+</ul>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3160,7 +3169,7 @@ One of:
 )
           –
           <div class="doc-md-description">
-            <p>Parent object for timer. If using qthrottled as function it may be useful
+            <p>Parent object for timer. If using qdebounced as function it may be useful
 for cleaning data</p>
           </div>
         </li>
@@ -3244,7 +3253,7 @@ for cleaning data</p>
 
         <p>A Signal Debouncer.</p>
 <p>This object's <code>triggered</code> signal will not be emitted until <code>self.timeout()</code>
-milliseconds have elapsed since the last time <code>triggered</code> was emitted.</p>
+milliseconds have elapsed since the last call to <code>throttle()</code>.</p>
 
 
 
@@ -3449,7 +3458,9 @@ milliseconds have elapsed since the last time <code>triggered</code> was emitted
 
     <div class="doc doc-contents ">
 
-        <p>Emit triggered if not running, then start timer.</p>
+        <p>Request an emission of <code>triggered</code>.</p>
+<p>It's emitted at once if the policy is <code>Leading</code> and the timer isn't running,
+and otherwise when the timer times out.</p>
 
 
     </div>
