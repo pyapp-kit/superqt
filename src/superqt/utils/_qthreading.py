@@ -589,7 +589,7 @@ def create_worker(
         else:
             _worker_class = FunctionWorker
 
-    if not inspect.isclass(_worker_class) and issubclass(_worker_class, WorkerBase):
+    if not (inspect.isclass(_worker_class) and issubclass(_worker_class, WorkerBase)):
         raise TypeError(f"Worker {_worker_class} must be a subclass of WorkerBase")
 
     worker = _worker_class(func, *args, **kwargs)
