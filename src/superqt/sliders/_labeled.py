@@ -199,7 +199,7 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
     # ------------------- public API -------------------
 
     def setOrientation(self, orientation: Qt.Orientation) -> None:
-        """Set orientation, value will be 'horizontal' or 'vertical'."""
+        """Set orientation, `Qt.Orientation.Horizontal` or `Qt.Orientation.Vertical`."""
         self._slider.setOrientation(orientation)
         marg = (0, 0, 0, 0)
         if orientation == Qt.Orientation.Vertical:
@@ -460,7 +460,7 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
         layout.addWidget(second)
 
     def setOrientation(self, orientation: Qt.Orientation) -> None:
-        """Set orientation, value will be 'horizontal' or 'vertical'."""
+        """Set orientation, `Qt.Orientation.Horizontal` or `Qt.Orientation.Vertical`."""
         self._slider.setOrientation(orientation)
         inverted = self._slider.invertedAppearance()
         marg = (0, 0, 0, 0)

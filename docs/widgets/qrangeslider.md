@@ -12,7 +12,7 @@ examples/qrangeslider.py
 
 `QRangeSlider` is a [`QSlider`](https://doc.qt.io/qt-6/qslider.html), and
 has the same API, except that `value()` and `sliderPosition()` are tuples with
-one `int` for each handle (see [type changes](#type-changes)):
+one number for each handle (see [type changes](#type-changes)):
 
 - The number of handles is the length of the value:
   `slider.setValue([0, 10, 60, 80])` makes four.
@@ -26,11 +26,11 @@ one `int` for each handle (see [type changes](#type-changes)):
 These methods, in addition to those of `QSlider`, control the bar between the
 handles:
 
-| Getter               | Setter                                     | Default | Description                                                                         |
-| -------------------- | ------------------------------------------ | ------- | ----------------------------------------------------------------------------------- |
-| `barIsVisible`       | `setBarVisible` <br>`hideBar` / `showBar` | `True`  | Whether the bar between the handles is shown.                                       |
-| `barMovesAllHandles` | `setBarMovesAllHandles`                    | `True`  | Whether clicking on the bar moves all handles, or only the nearest one.             |
-| `barIsRigid`         | `setBarIsRigid`                            | `True`  | Whether the bar keeps its length when it's dragged against the minimum or maximum. |
+| Getter               | Setter                                    | Default | Description                                                                          |
+| -------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `barIsVisible`       | `setBarVisible` <br>`hideBar` / `showBar` | `True`  | Whether the bar between the handles is shown.                                        |
+| `barMovesAllHandles` | `setBarMovesAllHandles`                   | `True`  | Whether dragging the bar moves all handles, or clicking on it moves the nearest one. |
+| `barIsRigid`         | `setBarIsRigid`                           | `True`  | Whether the bar keeps its length when it's dragged against the minimum or maximum.   |
 
 ### Native styles
 
@@ -196,10 +196,11 @@ for each handle:
 ```python
 value() -> tuple[int, ...]
 setValue(val: Sequence[int]) -> None
-sliderPosition() -> tuple[int, ...]
+sliderPosition() -> tuple[float, ...]
 setSliderPosition(val: Sequence[int]) -> None
 
 # signals
 valueChanged(tuple[int, ...])  # (also available as `valuesChanged`)
-sliderMoved(tuple[int, ...])  # (also available as `slidersMoved`)
+sliderMoved(tuple[float, ...])  # (also available as `slidersMoved`)
+rangeChanged(float, float)
 ```

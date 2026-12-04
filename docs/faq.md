@@ -18,6 +18,7 @@ either of the following:
   macOS 12 or later (so it's safe to set on other platforms). This applies to all
   of them except `QLabeledSlider`, which contains a plain `QSlider`.
 - Call the `applyMacStylePatch()` method of a `QDoubleSlider`, `QRangeSlider`,
-  or `QDoubleRangeSlider`. With Qt 5, this applies the style sheet whatever the
-  platform, and replaces the slider's style sheet. With Qt 6, it does nothing
+  or `QDoubleRangeSlider` (or of a labeled slider that contains one). With Qt 5,
+  this applies the style sheet whatever the platform, and replaces the slider's
+  style sheet. With Qt 6, it does nothing
   (and is deprecated).
