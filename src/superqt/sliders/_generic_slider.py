@@ -43,6 +43,27 @@ SC_TICKMARKS = QStyle.SubControl.SC_SliderTickmarks
 CC_SLIDER = QStyle.ComplexControl.CC_Slider
 QOVERFLOW = 2**31 - 1
 
+# Qt properties whose state these sliders keep in python.  PyQt (and recent PySide)
+# apply property keyword arguments of the constructor (e.g. `minimum=10`) with the
+# C++ setters, which would bypass that state, so they are taken out of the kwargs
+# and applied with the python setters instead: in this order, so that the value is
+# bounded by the final range.
+_PY_PROPERTIES = (
+    "minimum",
+    "maximum",
+    "singleStep",
+    "pageStep",
+    "tickInterval",
+    "invertedAppearance",
+    "sliderPosition",
+    "value",
+)
+
+
+def _pop_py_properties(kwargs: dict[str, Any]) -> dict[str, Any]:
+    """Remove the properties in `_PY_PROPERTIES` from `kwargs`, and return them."""
+    return {name: kwargs.pop(name) for name in _PY_PROPERTIES if name in kwargs}
+
 
 def _mac_patch_unneeded() -> bool:
     """Whether Qt is 6, which fixed QTBUG-98093 (in 6.2.3): if so, warn."""
@@ -129,14 +150,17 @@ class _GenericSlider(QSlider):
 
     MAX_DISPLAY = 5000
 
+    # default steps (class attributes, so that subclasses can change them without
+    # overriding those set by `__init__`)
+    _singleStep: float = 1.0
+    _pageStep: float = 10.0
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         # (cast to the slider's type: int or float)
         self._minimum = self._type_cast(0)
         self._maximum = self._type_cast(99)
-        self._pageStep = self._type_cast(10)
         self._value: float = self._type_cast(0)
         self._position: float = self._type_cast(0)
-        self._singleStep = 1.0
         self._offsetAccumulated = 0.0
         self._inverted_appearance = False
         self._blocktracking = False
@@ -153,6 +177,7 @@ class _GenericSlider(QSlider):
         # fraction of total range to scroll when holding Ctrl while scrolling
         self._control_fraction = 0.04
 
+        properties = _pop_py_properties(kwargs)
         super().__init__(*args, **kwargs)
         self._rename_signals()
 
@@ -160,6 +185,12 @@ class _GenericSlider(QSlider):
         self.setStyleSheet("")
         if USE_MAC_SLIDER_PATCH:
             self.applyMacStylePatch()
+        self._setPyProperties(properties)
+
+    def _setPyProperties(self, properties: dict[str, Any]) -> None:
+        """Apply properties popped from the constructor kwargs with their setters."""
+        for name, value in properties.items():
+            getattr(self, f"set{name[0].upper()}{name[1:]}")(value)
 
     def _rename_signals(self) -> None:
         self.valueChanged = self.fvalueChanged
