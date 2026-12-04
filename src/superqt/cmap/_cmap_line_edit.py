@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from qtpy.QtCore import QRect, Qt
-from qtpy.QtGui import QIcon, QPainter, QPaintEvent, QPalette
+from qtpy.QtCore import QRect, QRectF, Qt
+from qtpy.QtGui import QColor, QIcon, QPainter, QPaintEvent, QTextOption
 from qtpy.QtWidgets import (
-    QApplication,
     QLineEdit,
     QStyle,
     QStyleOptionFrame,
@@ -82,6 +81,7 @@ class QColormapLineEdit(QLineEdit):
 
         self._cmap: Colormap | None = None  # current colormap
         self.textChanged.connect(self.setColormap)
+        self.editingFinished.connect(self._on_editing_finished)
 
         self._lastValidColormap: Colormap | None = None
         if not allow_invalid:
@@ -142,16 +142,15 @@ class QColormapLineEdit(QLineEdit):
 
     def setColormap(self, cmap: Colormap | str | None) -> None:
         self._cmap = try_cast_colormap(cmap)
+        self.update()
 
-        # set self font color to contrast with the colormap
-        if self._cmap and self._cmap_is_full_width():
-            text = pick_font_color(self._cmap)
-        else:
-            text = QApplication.palette().color(QPalette.ColorRole.Text)
+    def _on_editing_finished(self) -> None:
+        self.setModified(False)  # (see `_is_typing`)
+        self.update()
 
-        palette = self.palette()
-        palette.setColor(QPalette.ColorRole.Text, text)
-        self.setPalette(palette)
+    def _is_typing(self) -> bool:
+        """Whether the user is typing (and the line edit shows the text as usual)."""
+        return self.hasFocus() and self.isModified()
 
     def _cmap_is_full_width(self):
         return self._colormap_fraction >= 0.75
@@ -176,6 +175,19 @@ class QColormapLineEdit(QLineEdit):
             self.rect().height() - 2 * v_pad,
         )
 
+    def _draw_text(self, color: QColor) -> None:
+        margins = self.textMargins()
+        rect = self._content_rect().adjusted(
+            margins.left(), margins.top(), -margins.right(), -margins.bottom()
+        )
+        rect = rect.intersected(self._cmap_rect())  # (only on the colormap)
+        text = self.fontMetrics().elidedText(
+            self.displayText(), Qt.TextElideMode.ElideRight, rect.width()
+        )
+        painter = QPainter(self)
+        painter.setPen(color)
+        painter.drawText(QRectF(rect), text, QTextOption(self.alignment()))
+
     def resizeEvent(self, e: Any) -> None:
         left_margin = 6
         if not self._cmap_is_full_width():
@@ -188,9 +200,13 @@ class QColormapLineEdit(QLineEdit):
 
         cmap_rect = self._cmap_rect()
         if self._cmap:
+            if self._cmap_is_full_width() and self._is_typing():
+                return  # (with the cursor, and the selection)
             draw_colormap(
                 self, self._cmap, cmap_rect, checkerboard_size=self._checkerboard_size
             )
+            if self._cmap_is_full_width():  # (it covers the text: draw it again)
+                self._draw_text(pick_font_color(self._cmap))
         elif not self._cmap_is_full_width():
             if self._missing_cmap:
                 draw_colormap(self, self._missing_cmap, cmap_rect)
