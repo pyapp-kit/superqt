@@ -2394,8 +2394,9 @@ either of the following:</p>
   macOS 12 or later (so it's safe to set on other platforms). This applies to all
   of them except <code>QLabeledSlider</code>, which contains a plain <code>QSlider</code>.</li>
 <li>Call the <code>applyMacStylePatch()</code> method of a <code>QDoubleSlider</code>, <code>QRangeSlider</code>,
-  or <code>QDoubleRangeSlider</code>. With Qt 5, this applies the style sheet whatever the
-  platform, and replaces the slider's style sheet. With Qt 6, it does nothing
+  or <code>QDoubleRangeSlider</code> (or of a labeled slider that contains one). With Qt 5,
+  this applies the style sheet whatever the platform, and replaces the slider's
+  style sheet. With Qt 6, it does nothing
   (and is deprecated).</li>
 </ul>
 

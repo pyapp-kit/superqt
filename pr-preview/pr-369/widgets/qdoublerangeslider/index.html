@@ -3339,7 +3339,8 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
     <div class="doc doc-contents first">
 
         <p>Apply a QSS patch to fix sliders on macos&gt;=12 with QT &lt; 6.</p>
-<p>see <a href="../../faq/#sliders-not-dragging-properly-on-macos-12">FAQ</a> for more details.</p>
+<p>see <a href="../../faq/#sliders-not-dragging-properly-on-macos-12">FAQ</a> for more details.
+With Qt 6, which fixed that bug, it does nothing (and is deprecated).</p>
 
 
     </div>
@@ -3686,7 +3687,7 @@ steps are floats. See the <code>QRangeSlider</code> page for how range sliders w
 
     <div class="doc doc-contents first">
 
-        <p>Set current position of the handles with a sequence of integers.</p>
+        <p>Set current position of the handles.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3817,7 +3818,7 @@ positions, to avoid intermediate overlapping values.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Get current value of the widget as a tuple of integers.</p>
+        <p>Get current position of the handles as a tuple of floats.</p>
 <p>If tracking is enabled (the default) this will be identical to value().</p>
 
 
@@ -3874,7 +3875,7 @@ positions, to avoid intermediate overlapping values.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Get current value of the widget as a tuple of integers.</p>
+        <p>Get current value of the widget as a tuple.</p>
 
 
     </div>

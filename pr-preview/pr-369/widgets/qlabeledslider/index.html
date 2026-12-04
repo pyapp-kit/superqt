@@ -2799,8 +2799,9 @@ be typed into the label.</p>
 <p><code>QLabeledSlider</code> is a <a href="https://doc.qt.io/qt-6/qabstractslider.html"><code>QAbstractSlider</code></a>
 that wraps a <code>QSlider</code> and a label; slider methods such as <code>setRange</code> and
 <code>setValue</code> work as they do on a <code>QSlider</code>. To move the label to the other side,
-or hide it, use <code>setEdgeLabelPosition</code> (with <code>LabelPosition.LabelsLeft</code> or
-<code>LabelPosition.NoLabel</code>).</p>
+or hide it, use <code>setEdgeLabelPosition</code> (with
+<code>QLabeledSlider.LabelPosition.LabelsLeft</code> or
+<code>QLabeledSlider.LabelPosition.NoLabel</code>).</p>
 <figure class="sq-demo">
 <img alt="QLabeledSlider" height="53" loading="lazy" src="../../_generated/qlabeledslider-light.webp#only-light" width="388" />
 <img alt="QLabeledSlider" height="53" loading="lazy" src="../../_generated/qlabeledslider-dark.webp#only-dark" width="388" />
@@ -2995,7 +2996,7 @@ of the slider, use <code>EdgeLabelMode.LabelIsValue</code>. To show
 
     <div class="doc doc-contents first">
 
-        <p>Set orientation, value will be 'horizontal' or 'vertical'.</p>
+        <p>Set orientation, <code>Qt.Orientation.Horizontal</code> or <code>Qt.Orientation.Vertical</code>.</p>
 
 
     </div>

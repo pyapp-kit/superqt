@@ -3288,7 +3288,7 @@
 </span></code></pre></div>
 <p><code>QRangeSlider</code> is a <a href="https://doc.qt.io/qt-6/qslider.html"><code>QSlider</code></a>, and
 has the same API, except that <code>value()</code> and <code>sliderPosition()</code> are tuples with
-one <code>int</code> for each handle (see <a data-preview="" href="#type-changes">type changes</a>):</p>
+one number for each handle (see <a data-preview="" href="#type-changes">type changes</a>):</p>
 <ul>
 <li>The number of handles is the length of the value:
   <code>slider.setValue([0, 10, 60, 80])</code> makes four.</li>
@@ -3321,7 +3321,7 @@ handles:</p>
 <td><code>barMovesAllHandles</code></td>
 <td><code>setBarMovesAllHandles</code></td>
 <td><code>True</code></td>
-<td>Whether clicking on the bar moves all handles, or only the nearest one.</td>
+<td>Whether dragging the bar moves all handles, or clicking on it moves the nearest one.</td>
 </tr>
 <tr>
 <td><code>barIsRigid</code></td>
@@ -3577,7 +3577,8 @@ platform:</p>
     <div class="doc doc-contents first">
 
         <p>Apply a QSS patch to fix sliders on macos&gt;=12 with QT &lt; 6.</p>
-<p>see <a href="../../faq/#sliders-not-dragging-properly-on-macos-12">FAQ</a> for more details.</p>
+<p>see <a href="../../faq/#sliders-not-dragging-properly-on-macos-12">FAQ</a> for more details.
+With Qt 6, which fixed that bug, it does nothing (and is deprecated).</p>
 
 
     </div>
@@ -3924,7 +3925,7 @@ platform:</p>
 
     <div class="doc doc-contents first">
 
-        <p>Set current position of the handles with a sequence of integers.</p>
+        <p>Set current position of the handles.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4055,7 +4056,7 @@ positions, to avoid intermediate overlapping values.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Get current value of the widget as a tuple of integers.</p>
+        <p>Get current position of the handles as a tuple of floats.</p>
 <p>If tracking is enabled (the default) this will be identical to value().</p>
 
 
@@ -4112,7 +4113,7 @@ positions, to avoid intermediate overlapping values.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Get current value of the widget as a tuple of integers.</p>
+        <p>Get current value of the widget as a tuple.</p>
 
 
     </div>
@@ -4122,12 +4123,13 @@ positions, to avoid intermediate overlapping values.</p>
 for each handle:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">value</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">setValue</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">sliderPosition</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">sliderPosition</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">setSliderPosition</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># signals</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">valueChanged</span><span class="p">(</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>  <span class="c1"># (also available as `valuesChanged`)</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">sliderMoved</span><span class="p">(</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>  <span class="c1"># (also available as `slidersMoved`)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">sliderMoved</span><span class="p">(</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>  <span class="c1"># (also available as `slidersMoved`)</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">rangeChanged</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
 </span></code></pre></div>
 
 
