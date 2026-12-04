@@ -5,19 +5,15 @@ from ._generic_slider import _GenericSlider
 
 
 class _IntMixin:
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._singleStep = 1
+    _singleStep = 1
 
     def _type_cast(self, value) -> int:
         return round(value)
 
 
 class _FloatMixin:
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._singleStep = 0.01
-        self._pageStep = 0.1
+    _singleStep = 0.01
+    _pageStep = 0.1
 
     def _type_cast(self, value) -> float:
         return float(value)
