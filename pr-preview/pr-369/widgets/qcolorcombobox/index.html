@@ -2836,8 +2836,8 @@
 <h1 id="qcolorcombobox">QColorComboBox<a class="headerlink" href="#qcolorcombobox" title="Permanent link">&para;</a></h1>
 <p>A <a href="https://doc.qt.io/qt-6/qcombobox.html"><code>QComboBox</code></a> for choosing a color
 from a list. Colors can be given as anything that <code>QColor</code> accepts (names,
-hex strings, <code>QColor</code>s, and so on); <code>currentColor()</code> returns a <code>QColor</code>, and
-<code>currentColorChanged</code> emits one.</p>
+hex strings, <code>QColor</code>s, and so on); <code>currentColor()</code> returns a <code>QColor</code> (or
+<code>None</code>, if no color is selected), and <code>currentColorChanged</code> emits one.</p>
 <ul>
 <li>With <code>setUserColorsAllowed(True)</code> (or <code>allow_user_colors=True</code>), an
   "Add Color..." item at the end of the list opens a <code>QColorDialog</code>, and adds
@@ -3126,7 +3126,7 @@ Default is False. Can also be set with <code>setUserColorsAllowed</code>.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Adds the color to the QComboBox and selects it.</p>
+        <p>Selects the color, if it's in the QComboBox.</p>
 
 
     </div>

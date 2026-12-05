@@ -2851,8 +2851,8 @@
 
 <h1 id="qlargeintspinbox">QLargeIntSpinBox<a class="headerlink" href="#qlargeintspinbox" title="Permanent link">&para;</a></h1>
 <p>A spin box for integers of any size. <code>QSpinBox</code> stores its value in a 32-bit
-integer, so it can't go beyond ±2,147,483,647; <code>QLargeIntSpinBox</code> stores a
-Python <code>int</code>, and its default maximum is <code>2**64 - 1</code>.</p>
+integer, so it can't go below −2,147,483,648 or above 2,147,483,647;
+<code>QLargeIntSpinBox</code> stores a Python <code>int</code>, and its default maximum is <code>2**64 - 1</code>.</p>
 <p>It doesn't support the prefix, suffix, or special value text of <code>QSpinBox</code>.
 Its <code>valueChanged</code> signal emits an <code>object</code> (a Python <code>int</code>), because a Qt
 <code>int</code> couldn't carry large values.</p>

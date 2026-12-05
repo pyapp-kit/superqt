@@ -2658,10 +2658,10 @@
 <h1 id="qcolormaplineedit">QColormapLineEdit<a class="headerlink" href="#qcolormaplineedit" title="Permanent link">&para;</a></h1>
 <p>A <a href="https://doc.qt.io/qt-6/qlineedit.html"><code>QLineEdit</code></a> that shows the colormap
 named by its text, as you type: a swatch next to the name, or, if
-<code>fractional_colormap_width</code> is more than 0.75, behind it. When the text isn't the
+<code>fractional_colormap_width</code> is 0.75 or more, behind it. When the text isn't the
 name of a colormap in the <a href="https://cmap-docs.readthedocs.io/en/latest/catalog/">cmap catalog</a>,
-it shows a fallback colormap (gray, by default), and a question mark icon next to
-the name (unless the swatch is behind it). It's the
+it shows a fallback colormap (gray, by default) with a question mark icon on it
+(unless the swatch would be behind the name). It's the
 line edit of <a data-preview="" href="../qcolormap/"><code>QColormapComboBox</code></a> and
 <a data-preview="" href="../colormap_catalog/"><code>CmapCatalogComboBox</code></a>.</p>
 <div class="admonition note">
@@ -2756,9 +2756,9 @@ less than .75.</p>
           –
           <div class="doc-md-description">
             <p>The fraction of the widget width to use for the colormap swatch. If the
-colormap is full width (greater than 0.75), the swatch will be drawn behind
+colormap is full width (0.75 or more), the swatch will be drawn behind
 the text. Otherwise, the swatch will be drawn to the left of the text.
-Default is 0.33.</p>
+Default is 0.35.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
