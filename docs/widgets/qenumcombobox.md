@@ -1,7 +1,8 @@
 # QEnumComboBox
 
 A [`QComboBox`](https://doc.qt.io/qt-6/qcombobox.html) with the members of a
-Python `Enum` as its items. In addition to the `QComboBox` API, it has:
+Python `Enum` as its items (and, for a `Flag`, every combination of them). In
+addition to the `QComboBox` API, it has:
 
 - `enumClass()` and `setEnumClass()`, to get and set the `Enum`;
 - `currentEnum()` and `setCurrentEnum()`, to get and set the current member;

@@ -226,7 +226,7 @@ class QColorComboBox(QComboBox):
         return self.currentData(COLOR_ROLE)
 
     def setCurrentColor(self, color: Any) -> None:
-        """Adds the color to the QComboBox and selects it."""
+        """Selects the color, if it's in the QComboBox."""
         idx = self.findData(_cast_color(color), COLOR_ROLE)
         if idx >= 0:
             self.setCurrentIndex(idx)

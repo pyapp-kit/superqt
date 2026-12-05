@@ -2,10 +2,10 @@
 
 A [`QLineEdit`](https://doc.qt.io/qt-6/qlineedit.html) that shows the colormap
 named by its text, as you type: a swatch next to the name, or, if
-`fractional_colormap_width` is more than 0.75, behind it. When the text isn't the
+`fractional_colormap_width` is 0.75 or more, behind it. When the text isn't the
 name of a colormap in the [cmap catalog](https://cmap-docs.readthedocs.io/en/latest/catalog/),
-it shows a fallback colormap (gray, by default), and a question mark icon next to
-the name (unless the swatch is behind it). It's the
+it shows a fallback colormap (gray, by default) with a question mark icon on it
+(unless the swatch would be behind the name). It's the
 line edit of [`QColormapComboBox`](qcolormap.md) and
 [`CmapCatalogComboBox`](colormap_catalog.md).
 
