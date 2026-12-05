@@ -41,12 +41,12 @@ def draw_colormap(
         included around the edge, by default None.
     border_width : int, optional
         The width of the border to draw (provided `border_color` is not `None`),
-        by default 2
+        by default 1
     lighter : int, optional
         Percentage by which to lighten (or darken) the colors. Greater than 100
         lightens, less than 100 darkens, by default 100 (i.e. no change).
-    checkerboard_size : bool, optional
-        Size (in pixels) of the checkerboard pattern to draw, by default 5.
+    checkerboard_size : int, optional
+        Size (in pixels) of the checkerboard pattern to draw, by default 4.
         If 0, no checkerboard is drawn.
 
     Examples

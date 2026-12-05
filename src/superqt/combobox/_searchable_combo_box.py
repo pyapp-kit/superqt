@@ -9,7 +9,7 @@ except ValueError:
 
 
 class QSearchableComboBox(QComboBox):
-    """ComboCox with completer for fast search in multiple options."""
+    """ComboBox with completer for fast search in multiple options."""
 
     if is_qt_bellow_5_14:
         textActivated = Signal(str)  # pragma: no cover

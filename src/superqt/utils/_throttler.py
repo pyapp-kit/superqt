@@ -128,7 +128,11 @@ class GenericSignalThrottler(QObject):
             self.timerTypeChanged.emit(timerType)
 
     def throttle(self) -> None:
-        """Emit triggered if not running, then start timer."""
+        """Request an emission of `triggered`.
+
+        It's emitted at once if the policy is `Leading` and the timer isn't running,
+        and otherwise when the timer times out.
+        """
         # public slot
         self._hasPendingEmission = True
         # Emit only if we haven't emitted already. We know if that's
@@ -201,7 +205,7 @@ class QSignalDebouncer(GenericSignalThrottler):
     """A Signal Debouncer.
 
     This object's `triggered` signal will not be emitted until `self.timeout()`
-    milliseconds have elapsed since the last time `triggered` was emitted.
+    milliseconds have elapsed since the last call to `throttle()`.
     """
 
     def __init__(
@@ -361,11 +365,13 @@ def qthrottled(
     """Creates a throttled function that invokes func at most once per timeout.
 
     The throttled function comes with a `cancel` method to cancel delayed func
-    invocations and a `flush` method to immediately invoke them. Options
-    to indicate whether func should be invoked on the leading and/or trailing
-    edge of the wait timeout. The func is invoked with the last arguments provided
-    to the throttled function. Subsequent calls to the throttled function return
-    the result of the last func invocation.
+    invocations and a `flush` method to immediately invoke them. `leading` sets
+    whether func is also invoked on the leading edge of the wait timeout (it's
+    always invoked on the trailing edge, if it was called during the timeout). The
+    func is invoked with the *last* arguments provided to the throttled function.
+    Each call to the throttled function returns a `Future` for the result of the
+    invocation it leads to; calls that are superseded by a later call (before func
+    is invoked) get a cancelled `Future`.
 
     This decorator may be used with or without parameters.
 
@@ -379,12 +385,13 @@ def qthrottled(
         Whether to invoke the function on the leading edge of the wait timer,
         by default True
     timer_type : Qt.TimerType
-        The timer type. by default `Qt.TimerType.PreciseTimer`
-        One of:
-            - `Qt.PreciseTimer`: Precise timers try to keep millisecond accuracy
-            - `Qt.CoarseTimer`: Coarse timers try to keep accuracy within 5% of the
-              desired interval
-            - `Qt.VeryCoarseTimer`: Very coarse timers only keep full second accuracy
+        The timer type, by default `Qt.TimerType.PreciseTimer`. One of:
+
+        - `Qt.TimerType.PreciseTimer`: Precise timers try to keep millisecond accuracy
+        - `Qt.TimerType.CoarseTimer`: Coarse timers try to keep accuracy within 5% of
+          the desired interval
+        - `Qt.TimerType.VeryCoarseTimer`: Very coarse timers only keep full second
+          accuracy
     parent: QObject or None
         Parent object for timer. If using qthrottled as function it may be useful
         for cleaning data
@@ -425,32 +432,35 @@ def qdebounced(
     the debounced function was invoked.
 
     The debounced function comes with a `cancel` method to cancel delayed func
-    invocations and a `flush` method to immediately invoke them. Options
-    indicate whether func should be invoked on the leading and/or trailing edge
-    of the wait timeout. The func is invoked with the *last* arguments provided to
-    the debounced function. Subsequent calls to the debounced function return the
-    result of the last `func` invocation.
+    invocations and a `flush` method to immediately invoke them. `leading` sets
+    whether func is also invoked on the leading edge of the wait timeout (it's
+    always invoked on the trailing edge, if it was called during the timeout). The
+    func is invoked with the *last* arguments provided to the debounced function.
+    Each call to the debounced function returns a `Future` for the result of the
+    invocation it leads to; calls that are superseded by a later call (before func
+    is invoked) get a cancelled `Future`.
 
     This decorator may be used with or without parameters.
 
     Parameters
     ----------
     func : Callable
-        A function to throttle
+        A function to debounce
     timeout : int
         Timeout in milliseconds to wait before allowing another call, by default 100
     leading : bool
         Whether to invoke the function on the leading edge of the wait timer,
         by default False
     timer_type : Qt.TimerType
-        The timer type. by default `Qt.TimerType.PreciseTimer`
-        One of:
-            - `Qt.PreciseTimer`: Precise timers try to keep millisecond accuracy
-            - `Qt.CoarseTimer`: Coarse timers try to keep accuracy within 5% of the
-              desired interval
-            - `Qt.VeryCoarseTimer`: Very coarse timers only keep full second accuracy
+        The timer type, by default `Qt.TimerType.PreciseTimer`. One of:
+
+        - `Qt.TimerType.PreciseTimer`: Precise timers try to keep millisecond accuracy
+        - `Qt.TimerType.CoarseTimer`: Coarse timers try to keep accuracy within 5% of
+          the desired interval
+        - `Qt.TimerType.VeryCoarseTimer`: Very coarse timers only keep full second
+          accuracy
     parent: QObject or None
-        Parent object for timer. If using qthrottled as function it may be useful
+        Parent object for timer. If using qdebounced as function it may be useful
         for cleaning data
     """
     return _make_decorator(func, timeout, leading, timer_type, Kind.Debouncer, parent)

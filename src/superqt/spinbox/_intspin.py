@@ -25,13 +25,13 @@ class _AnyIntValidator(QValidator):
 
 
 class QLargeIntSpinBox(QAbstractSpinBox):
-    """An integer spinboxes backed by unbound python integer.
+    """An integer spinbox backed by unbound python integer.
 
     Qt's built-in ``QSpinBox`` is backed by a signed 32-bit integer.
     This could become limiting, particularly in large dense segmentations.
     This class behaves like a ``QSpinBox`` backed by an unbound python int.
 
-    Does not yet support "prefix", "suffix" or "specialValue" like QSpinBox.
+    Does not yet support "prefix", "suffix" or "specialValueText" like QSpinBox.
     """
 
     textChanged = Signal(str)

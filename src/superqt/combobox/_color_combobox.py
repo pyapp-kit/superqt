@@ -117,7 +117,6 @@ class QColorComboBox(QComboBox):
         The parent widget.
     allow_user_colors : bool, optional
         Whether to show an "Add Color" item that opens a QColorDialog when clicked.
-        Whether the user can add custom colors by clicking the "Add Color" item.
         Default is False. Can also be set with `setUserColorsAllowed`.
     add_color_text: str, optional
         The text to display for the "Add Color" item. Default is "Add Color...".
@@ -226,7 +225,7 @@ class QColorComboBox(QComboBox):
         return self.currentData(COLOR_ROLE)
 
     def setCurrentColor(self, color: Any) -> None:
-        """Adds the color to the QComboBox and selects it."""
+        """Selects the color, if it's in the QComboBox."""
         idx = self.findData(_cast_color(color), COLOR_ROLE)
         if idx >= 0:
             self.setCurrentIndex(idx)

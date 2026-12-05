@@ -1,5 +1,5 @@
 import contextlib
-from typing import ClassVar
+from typing import ClassVar, Final
 
 from ._iconfont import IconFontMeta, namespace2font
 
@@ -10,7 +10,7 @@ except ImportError:
 
 
 class FontIconManager:
-    ENTRY_POINT: ClassVar[str] = "superqt.fonticon"
+    ENTRY_POINT: Final = "superqt.fonticon"
     _PLUGINS: ClassVar[dict[str, EntryPoint]] = {}
     _LOADED: ClassVar[dict[str, IconFontMeta]] = {}
     _BLOCKED: ClassVar[set[EntryPoint]] = set()

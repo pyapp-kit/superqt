@@ -36,9 +36,9 @@ class QColormapLineEdit(QLineEdit):
         The parent widget.
     fractional_colormap_width : float, optional
         The fraction of the widget width to use for the colormap swatch. If the
-        colormap is full width (greater than 0.75), the swatch will be drawn behind
+        colormap is full width (0.75 or more), the swatch will be drawn behind
         the text. Otherwise, the swatch will be drawn to the left of the text.
-        Default is 0.33.
+        Default is 0.35.
     fallback_cmap : Colormap | str | None, optional
         The colormap to use when the current text is not a recognized colormap.
         by default "gray".
