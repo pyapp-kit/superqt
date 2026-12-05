@@ -134,6 +134,28 @@ def test_cmap_combo(qtbot, filterable):
         wdg._on_activated(wdg.count() - 1)
 
 
+def test_cmap_combo_colormaps_from_colors(qtbot):
+    """Colormaps made from colors (all named "custom colormap") can all be added."""
+    combo = QColormapComboBox()
+    qtbot.addWidget(combo)
+    combo.addColormap(("red", "blue"))
+    combo.addColormap(("red", "green"))
+    combo.addColormap(("red", "blue"))  # (a duplicate)
+    assert combo.count() == 2
+    combo.setCurrentColormap(("red", "green"))
+    assert combo.currentIndex() == 1
+
+
+def test_cmap_combo_set_item_delegate(qtbot):
+    """The delegate is also used for the completions shown while typing."""
+    combo = QColormapComboBox()
+    qtbot.addWidget(combo)
+    delegate = QColormapItemDelegate(fractional_colormap_width=0.33)
+    combo.setItemDelegate(delegate)
+    assert combo.view().itemDelegate() is delegate
+    assert combo.completer().popup().itemDelegate() is delegate
+
+
 def test_cmap_item_delegate(qtbot):
     wdg = CmapCatalogComboBox()
     qtbot.addWidget(wdg)

@@ -1,6 +1,6 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QFocusEvent, QResizeEvent
-from qtpy.QtWidgets import QLineEdit
+from qtpy.QtWidgets import QLineEdit, QStyle, QStyleOptionFrame
 
 from ._eliding import _GenericEliding
 
@@ -62,8 +62,11 @@ class QElidingLineEdit(_GenericEliding, QLineEdit):
         NOTE: we set the QLineEdit private text to the elided version
         """
         self._text = text
-        if not self.hasFocus():
-            super().setText(self._elidedText())
+        super().setText(text if self.hasFocus() else self._elidedText())
+
+    def clear(self) -> None:
+        super().clear()
+        self._text = ""
 
     def focusInEvent(self, event: QFocusEvent) -> None:
         """Set the full text when the widget is focused."""
@@ -82,6 +85,17 @@ class QElidingLineEdit(_GenericEliding, QLineEdit):
         super().resizeEvent(event)
 
     # private implementation methods
+
+    def _textWidth(self) -> int:
+        """Return the width available for the text (inside the frame and margins)."""
+        opt = QStyleOptionFrame()
+        self.initStyleOption(opt)
+        rect = self.style().subElementRect(
+            QStyle.SubElement.SE_LineEditContents, opt, self
+        )
+        margins = self.textMargins()
+        # (QLineEdit also leaves 2 pixels on each side of the text)
+        return rect.width() - margins.left() - margins.right() - 4
 
     def _update_text(self, text: str) -> None:
         """Update only the actual text of the widget.
