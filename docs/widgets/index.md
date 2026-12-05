@@ -7,8 +7,8 @@ hide:
 
 Most of these widgets subclass the Qt widget they're most similar to, and follow
 Qt's API conventions (`camelCase` names, `value()`/`setValue()` pairs, and
-signals named like `valueChanged`), so they can be used wherever that widget
-is. Each page lists the Qt class and what superqt adds to it.
+signals named like `valueChanged`). Each page lists the Qt class and what
+superqt adds to it.
 
 ## Sliders
 
