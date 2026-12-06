@@ -62,16 +62,16 @@ def test_set_ellipses_width_eliding_line_edit(qtbot):
 
 
 def test_ellipses_width_from_widget_width_eliding_line_edit(qtbot):
-    """A text that fits in the width minus the ellipses width isn't elided."""
+    """A large ellipses width is deducted from the widget's width."""
     wdg = QElidingLineEdit()
     qtbot.addWidget(wdg)
-    wdg.resize(200, 30)
     wdg.setEllipsesWidth(40)
-    text = TEXT
-    while wdg.fontMetrics().horizontalAdvance(text) > 200 - 40:
-        text = text[:-1]
-    wdg.setText(text)
-    assert QLineEdit.text(wdg) == text
+    fm = wdg.fontMetrics()
+    for width in range(150, 250, 5):
+        wdg.resize(width, 30)
+        wdg.setText(TEXT)
+        expected = fm.elidedText(TEXT, Qt.TextElideMode.ElideRight, width - 40)
+        assert QLineEdit.text(wdg) == expected
 
 
 def test_clear_eliding_line_edit(qtbot):
