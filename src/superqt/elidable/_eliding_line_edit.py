@@ -94,8 +94,9 @@ class QElidingLineEdit(_GenericEliding, QLineEdit):
             QStyle.SubElement.SE_LineEditContents, opt, self
         )
         margins = self.textMargins()
-        # (QLineEdit also leaves 2 pixels on each side of the text)
-        return rect.width() - margins.left() - margins.right() - 4
+        # (QLineEdit also leaves 2 pixels on each side of the text, and scrolls it
+        # unless its width + 1 fits)
+        return rect.width() - margins.left() - margins.right() - 4 - 1
 
     def _update_text(self, text: str) -> None:
         """Update only the actual text of the widget.

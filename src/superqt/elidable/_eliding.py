@@ -60,7 +60,9 @@ class _GenericEliding:
         ellipses_width = 0
         if self._elide_mode != Qt.TextElideMode.ElideNone:
             ellipses_width = self._ellipses_width
-        width = self._textWidth() - ellipses_width
+        # (`ellipses_width` is deducted from the widget's width, and the text
+        # must also fit inside the frame and margins)
+        width = min(self.width() - ellipses_width, self._textWidth())
         if not getattr(self, "wordWrap", None) or not self.wordWrap():
             return fm.elidedText(self._text, self._elide_mode, width)
 

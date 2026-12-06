@@ -61,6 +61,19 @@ def test_set_ellipses_width_eliding_line_edit(qtbot):
     assert wdg._elidedText().endswith(ELLIPSIS)
 
 
+def test_ellipses_width_from_widget_width_eliding_line_edit(qtbot):
+    """A text that fits in the width minus the ellipses width isn't elided."""
+    wdg = QElidingLineEdit()
+    qtbot.addWidget(wdg)
+    wdg.resize(200, 30)
+    wdg.setEllipsesWidth(40)
+    text = TEXT
+    while wdg.fontMetrics().horizontalAdvance(text) > 200 - 40:
+        text = text[:-1]
+    wdg.setText(text)
+    assert QLineEdit.text(wdg) == text
+
+
 def test_clear_eliding_line_edit(qtbot):
     wdg = QElidingLineEdit(TEXT)
     qtbot.addWidget(wdg)
@@ -92,7 +105,7 @@ def test_elided_text_fits_eliding_line_edit(qtbot):
     assert QLineEdit.text(wdg).endswith(ELLIPSIS)
 
     # its start is drawn where a short (unscrolled) text's is
-    ref = QLineEdit(TEXT[:20])
+    ref = QLineEdit(TEXT[:10])  # (short enough to fit, whatever the font)
     qtbot.addWidget(ref)
     ref.setTextMargins(30, 0, 30, 0)
     ref.resize(200, 30)
