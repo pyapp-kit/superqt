@@ -118,10 +118,23 @@ def test_toggle_signal(qtbot):
         qtbot.mouseClick(wdg._toggle_btn, Qt.LeftButton)
 
     with qtbot.waitSignal(wdg.toggled, timeout=500):
-        wdg.expand()
+        wdg.collapse()
 
     with qtbot.waitSignal(wdg.toggled, timeout=500):
-        wdg.collapse()
+        wdg.expand()
+
+
+def test_toggle_signal_only_on_change(qtbot):
+    """`expand()` and `collapse()` don't emit `toggled` if nothing changes."""
+    wdg = QCollapsible()
+    qtbot.addWidget(wdg)
+    emitted = []
+    wdg.toggled.connect(emitted.append)
+    wdg.collapse(animate=False)
+    wdg.expand(animate=False)
+    wdg.expand(animate=False)
+    wdg.collapse(animate=False)
+    assert emitted == [True, False]
 
 
 def test_getting_icon(qtbot):

@@ -23,7 +23,7 @@ QRangeSlider.
 import os
 import platform
 import warnings
-from typing import Any, TypeVar
+from typing import Any
 
 from qtpy import QT_VERSION, QtGui
 from qtpy.QtCore import QEvent, QPoint, QPointF, QRect, Qt, Signal
@@ -34,8 +34,6 @@ from qtpy.QtWidgets import (
     QStyleOptionSlider,
     QStylePainter,
 )
-
-_T = TypeVar("_T")
 
 SC_NONE = QStyle.SubControl.SC_None
 SC_HANDLE = QStyle.SubControl.SC_SliderHandle
@@ -132,16 +130,17 @@ class _GenericSlider(QSlider):
     MAX_DISPLAY = 5000
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        self._minimum = 0.0
-        self._maximum = 99.0
-        self._pageStep = 10.0
-        self._value: _T = 0.0  # type: ignore
-        self._position: _T = 0.0
+        # (cast to the slider's type: int or float)
+        self._minimum = self._type_cast(0)
+        self._maximum = self._type_cast(99)
+        self._pageStep = self._type_cast(10)
+        self._value: float = self._type_cast(0)
+        self._position: float = self._type_cast(0)
         self._singleStep = 1.0
         self._offsetAccumulated = 0.0
         self._inverted_appearance = False
         self._blocktracking = False
-        self._tickInterval = 0.0
+        self._tickInterval = self._type_cast(0)
         self._pressedControl = SC_NONE
         self._hoverControl = SC_NONE
         self._hoverRect = QRect()
@@ -179,10 +178,10 @@ class _GenericSlider(QSlider):
 
     # ###############  QtOverrides  #######################
 
-    def value(self) -> _T:  # type: ignore
+    def value(self) -> float:  # type: ignore
         return self._value
 
-    def setValue(self, value: _T) -> None:
+    def setValue(self, value: float) -> None:
         value = self._bound(value)
         if self._value == value and self._position == value:
             return
@@ -194,10 +193,10 @@ class _GenericSlider(QSlider):
         self.sliderChange(self.SliderChange.SliderValueChange)
         self.valueChanged.emit(self.value())
 
-    def sliderPosition(self) -> _T:  # type: ignore
+    def sliderPosition(self) -> float:  # type: ignore
         return self._position
 
-    def setSliderPosition(self, pos: _T) -> None:
+    def setSliderPosition(self, pos: float) -> None:
         position = self._bound(pos)
         if position == self._position:
             return
@@ -382,7 +381,7 @@ class _GenericSlider(QSlider):
     def _setPosition(self, val):
         self._position = val
 
-    def _bound(self, value: _T) -> _T:
+    def _bound(self, value: float) -> float:
         return self._type_cast(max(self._minimum, min(self._maximum, value)))
 
     def _fixStyleOption(self, option):

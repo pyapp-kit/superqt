@@ -191,6 +191,7 @@ class QCollapsible(QFrame):
             return
 
         forward = direction == QPropertyAnimation.Direction.Forward
+        changed = forward != self._expanded
         self._expanded = forward
         icon = self._expanded_icon if forward else self._collapsed_icon
         self._toggle_btn.setIcon(icon)
@@ -204,8 +205,8 @@ class QCollapsible(QFrame):
             self._animation.start()
         else:
             self._content.setMaximumHeight(_content_height if forward else 0)
-        if emit:
-            self.toggled.emit(direction == QPropertyAnimation.Direction.Forward)
+        if emit and changed:
+            self.toggled.emit(forward)
 
     def _toggle(self) -> None:
         self.expand() if self._toggle_btn.isChecked() else self.collapse()
