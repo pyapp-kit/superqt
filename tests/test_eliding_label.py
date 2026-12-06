@@ -80,3 +80,14 @@ def test_minimum_size_hint():
     new_hint = wdg.minimumSizeHint()
     assert size_hint.width() == new_hint.width()
     assert size_hint.height() == new_hint.height()
+
+
+def test_set_num_and_clear_eliding_label(qtbot):
+    wdg = QElidingLabel(TEXT)
+    qtbot.addWidget(wdg)
+    wdg.setNum(5)
+    assert wdg.text() == "5"
+    wdg.setNum(0.25)
+    assert wdg.text() == "0.25"
+    wdg.clear()
+    assert wdg.text() == ""

@@ -3,6 +3,9 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
+from qtpy.QtCore import QEvent
+from qtpy.QtGui import QFocusEvent, QFont
+from qtpy.QtWidgets import QApplication
 
 from superqt import (
     QLabeledDoubleRangeSlider,
@@ -27,6 +30,51 @@ def test_slider_connect_works(qtbot):
     qtbot.addWidget(slider)
 
     slider._label.editingFinished.emit()
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+def test_edge_label_position_no_label(cls, qtbot):
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelPosition(cls.LabelPosition.NoLabel)
+    slider.setValue(20)  # (used to raise: the label had been deleted)
+    slider.setEdgeLabelPosition(cls.LabelPosition.LabelsRight)
+    slider.setValue(30)
+    assert slider._label.value() == 30
+
+
+def test_edge_label_shows_range(qtbot):
+    slider = QLabeledSlider()
+    qtbot.addWidget(slider)
+    mode = slider.EdgeLabelMode
+    slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
+    slider.setValue(20)
+    slider.setRange(0, 50)  # (the value doesn't change: only the suffix)
+    assert slider._label.text() == "20 / 50"
+
+    # when the user starts editing, the label shows only the number
+    QApplication.sendEvent(slider._label, QFocusEvent(QEvent.Type.FocusIn))
+    assert slider._label.text() == "20"
+    slider._label.setText("30")
+    slider._label.editingFinished.emit()
+    assert slider.value() == 30
+    assert slider._label.text() == "30 / 50"
+
+
+def test_label_tabular_digits(qtbot):
+    slider = QLabeledSlider()
+    qtbot.addWidget(slider)
+    font = slider._label.font()
+    if hasattr(font, "featureValue"):  # (Qt >= 6.7)
+        assert font.featureValue(QFont.Tag("tnum")) == 1
+
+
+def test_new_handle_labels_keep_decimals(qtbot):
+    slider = QLabeledDoubleRangeSlider()
+    qtbot.addWidget(slider)
+    slider.setDecimals(3)
+    slider.setValue((0.1, 0.5, 0.9))  # (a third handle: new labels)
+    assert [lbl.text() for lbl in slider._handle_labels] == ["0.100", "0.500", "0.900"]
 
 
 def _assert_types(args: Iterable[Any], type_: type):

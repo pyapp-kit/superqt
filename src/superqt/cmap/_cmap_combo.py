@@ -36,9 +36,18 @@ if TYPE_CHECKING:
 
     from cmap._colormap import ColorStopsLike
     from qtpy.QtGui import QKeyEvent, QMouseEvent
+    from qtpy.QtWidgets import QAbstractItemDelegate
 
 
 CMAP_ROLE = Qt.ItemDataRole.UserRole + 1
+
+
+def _same_colormap(a: Colormap, b: Colormap) -> bool:
+    """Whether `a` and `b` have the same name and colors.
+
+    (Colormaps made from a list of colors are all named "custom colormap".)
+    """
+    return a.name == b.name and a == b
 
 
 class QColormapComboBox(QComboBox):
@@ -163,6 +172,14 @@ class QColormapComboBox(QComboBox):
         self.setUserAdditionsAllowed(self._allow_user_colors)
         self._update_completer_model()
 
+    def setItemDelegate(self, delegate: QAbstractItemDelegate | None) -> None:
+        """Set the delegate of the list, and of the completions shown while typing."""
+        super().setItemDelegate(delegate)
+        if (completer := getattr(self, "_completer", None)) and (
+            popup := completer.popup()
+        ):
+            popup.setItemDelegate(delegate)
+
     def itemColormap(self, index: int) -> Colormap | None:
         """Returns the color of the item at the given index."""
         return self.itemData(index, CMAP_ROLE)
@@ -173,9 +190,8 @@ class QColormapComboBox(QComboBox):
             raise ValueError(f"Invalid colormap value: {cmap!r}")
 
         for i in range(self.count()):
-            if item := self.itemColormap(i):
-                if item.name == _cmap.name:
-                    return  # no duplicates  # pragma: no cover
+            if (item := self.itemColormap(i)) and _same_colormap(item, _cmap):
+                return  # no duplicates  # pragma: no cover
 
         had_items = self.count() > int(self._allow_user_colors)
         # add the new color and set the background color of that item
@@ -215,7 +231,7 @@ class QColormapComboBox(QComboBox):
             raise ValueError(f"Invalid colormap value: {color!r}")
 
         for idx in range(self.count()):
-            if (item := self.itemColormap(idx)) and item.name == cmap.name:
+            if (item := self.itemColormap(idx)) and _same_colormap(item, cmap):
                 # cmap_ is already here - just select it
                 self.setCurrentIndex(idx)
                 return
@@ -239,7 +255,7 @@ class QColormapComboBox(QComboBox):
         if dlg.exec() and (cmap := dlg.combo.currentColormap()):
             # add the color and select it, without adding duplicates
             for i in range(self.count()):
-                if (item := self.itemColormap(i)) and cmap.name == item.name:
+                if (item := self.itemColormap(i)) and _same_colormap(item, cmap):
                     self.setCurrentIndex(i)
                     return
             self.setCurrentColormap(cmap)

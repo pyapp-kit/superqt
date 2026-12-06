@@ -202,7 +202,7 @@ def test_create_worker(qapp):
     worker = qthreading.create_worker(func, 1, 2)
     assert isinstance(worker, qthreading.WorkerBase)
 
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="must be a subclass of WorkerBase"):
         _ = qthreading.create_worker(func, 1, 2, _worker_class=object)
 
 

@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from typing import Literal, TypeAlias, TypedDict, Unpack
 
     import pygments.style
+    from pygments.lexer import Lexer
     from pygments.style import _StyleDict
     from pygments.token import _TokenType
     from qtpy.QtCore import QObject
@@ -139,6 +140,15 @@ def get_text_char_format(style: _StyleDict) -> QTextCharFormat:
     return text_char_format
 
 
+def _get_lexer(lang: str) -> Lexer:
+    try:
+        return get_lexer_by_name(lang)
+    except ClassNotFound as e:
+        if cls := find_lexer_class(lang):
+            return cls()
+        raise ValueError(f"Could not find lexer for language {lang!r}.") from e
+
+
 class QFormatter(Formatter):
     def __init__(self, **kwargs: Unpack[FormatterKwargs]) -> None:
         super().__init__(**kwargs)
@@ -221,7 +231,7 @@ class CodeSyntaxHighlight(QSyntaxHighlighter):
             parent = doc
 
         super().__init__(parent)
-        self.setLanguage(lang)
+        self.lexer = _get_lexer(lang)
         self.setTheme(theme)
 
     def setTheme(self, theme: KnownStyle | str) -> None:
@@ -246,13 +256,8 @@ class CodeSyntaxHighlight(QSyntaxHighlighter):
         This should be a string that Pygments recognizes, e.g. 'python', 'pytb', 'cpp',
         'java', etc.
         """
-        try:
-            self.lexer = get_lexer_by_name(lang)
-        except ClassNotFound as e:
-            if cls := find_lexer_class(lang):
-                self.lexer = cls()
-            else:
-                raise ValueError(f"Could not find lexer for language {lang!r}.") from e
+        self.lexer = _get_lexer(lang)
+        self.rehighlight()
 
     @property
     def background_color(self) -> str:

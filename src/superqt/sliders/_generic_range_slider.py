@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
 
 from qtpy import QtGui
 from qtpy.QtCore import (
@@ -51,8 +51,6 @@ from ._generic_slider import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-_T = TypeVar("_T")
-
 
 SC_BAR = QStyle.SubControl.SC_ScrollBarSubPage
 _QT = tuple(int(n) for n in re.findall(r"\d+", qVersion())[:3])
@@ -94,11 +92,11 @@ class _GenericRangeSlider(_GenericSlider):
         super().__init__(*args, **kwargs)
 
         # list of values
-        self._value: list[_T] = [20, 80]
+        self._value: list[float] = [self._type_cast(20), self._type_cast(80)]
 
         # list of current positions of each handle. same length as _value
         # If tracking is enabled (the default) this will be identical to _value
-        self._position: list[_T] = [20, 80]
+        self._position: list[float] = list(self._value)
 
         # which handle is being pressed/hovered
         self._pressedIndex = 0
@@ -170,7 +168,7 @@ class _GenericRangeSlider(_GenericSlider):
 
     # ###############  QtOverrides  #######################
 
-    def value(self) -> tuple[_T, ...]:
+    def value(self) -> tuple[float, ...]:
         """Get current value of the widget as a tuple."""
         return tuple(self._value)
 

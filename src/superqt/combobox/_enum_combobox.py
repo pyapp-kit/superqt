@@ -60,8 +60,10 @@ class QEnumComboBox(QComboBox):
     def setEnumClass(self, enum: EnumMeta | None, allow_none=False):
         """Set enum class from which members value should be selected."""
         self.clear()
+        if enum is None:
+            return
         self._enum_class = enum
-        self._allow_none = allow_none and enum is not None
+        self._allow_none = allow_none
         if allow_none:
             super().addItem(NONE_STRING)
         names_ = self._get_enum_member_list(enum)

@@ -36,6 +36,7 @@ class QCollapsible(QFrame):
     ):
         super().__init__(parent)
         self._locked = False
+        self._expanded = False
         self._is_animating = False
         self._text = title
 
@@ -160,12 +161,15 @@ class QCollapsible(QFrame):
 
     def isExpanded(self) -> bool:
         """Return whether the collapsible section is visible."""
-        return self._toggle_btn.isChecked()
+        return self._expanded
 
     def setLocked(self, locked: bool = True) -> None:
         """Set whether collapse/expand is disabled."""
         self._locked = locked
         self._toggle_btn.setCheckable(not locked)
+        # (an uncheckable button is unchecked, so check it again when unlocking)
+        with QSignalBlocker(self._toggle_btn):
+            self._toggle_btn.setChecked(self._expanded)
 
     def locked(self) -> bool:
         """Return True if collapse/expand is disabled."""
@@ -187,6 +191,8 @@ class QCollapsible(QFrame):
             return
 
         forward = direction == QPropertyAnimation.Direction.Forward
+        changed = forward != self._expanded
+        self._expanded = forward
         icon = self._expanded_icon if forward else self._collapsed_icon
         self._toggle_btn.setIcon(icon)
         self._toggle_btn.setChecked(forward)
@@ -199,11 +205,11 @@ class QCollapsible(QFrame):
             self._animation.start()
         else:
             self._content.setMaximumHeight(_content_height if forward else 0)
-        if emit:
-            self.toggled.emit(direction == QPropertyAnimation.Direction.Forward)
+        if emit and changed:
+            self.toggled.emit(forward)
 
     def _toggle(self) -> None:
-        self.expand() if self.isExpanded() else self.collapse()
+        self.expand() if self._toggle_btn.isChecked() else self.collapse()
 
     def eventFilter(self, a0: QObject, a1: QEvent) -> bool:
         """If a child widget resizes, we need to update our expanded height."""

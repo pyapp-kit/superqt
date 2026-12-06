@@ -57,7 +57,7 @@ font-fa5 = ["fonticon-fontawesome5>=5.15.4"]
 font-fa6 = ["fonticon-fontawesome6>=6.4.0"]
 font-mi6 = ["fonticon-materialdesignicons6>=6.9.96"]
 font-mi7 = ["fonticon-materialdesignicons7>=7.2.96"]
-iconify = ["pyconify >=0.1.4"]
+iconify = ["pyconify >=0.1.6"]
 pyqt5 = [
     "PyQt5>=5.15.10",
     "pyqt5-qt5>=5.15.16; sys_platform != 'win32'",
@@ -72,11 +72,11 @@ pyqt6 = [ # 6.6 has segfaults with QElidingLabel
 # https://github.com/pyapp-kit/superqt/pull/164
 # https://bugreports.qt.io/browse/PYSIDE-2627
 pyside6 = [
-    "pyside6>=6.4.0,!=6.5.0,!=6.5.1,!=6.6.2",
-    "pyside6>=6.7.0; python_version >= '3.12'",
+    "pyside6-essentials>=6.4.0,!=6.5.0,!=6.5.1,!=6.6.2",
+    "pyside6-essentials>=6.7.0; python_version >= '3.12'",
     # 6.12 wheels over-decrement refcount of True on emit, aborting python <=3.11
     # https://qt-project.atlassian.net/browse/PYSIDE-3474
-    "pyside6<6.12; python_version < '3.12'",
+    "pyside6-essentials<6.12; python_version < '3.12'",
 ]
 quantity = ["pint>=0.21"]
 
