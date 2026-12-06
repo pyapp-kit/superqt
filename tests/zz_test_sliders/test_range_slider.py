@@ -374,3 +374,14 @@ def test_set_range_with_nonlist_value_does_not_emit_valuechanged(qtbot):
 
     mock.assert_not_called()
     mock.reset_mock()
+
+
+@pytest.mark.parametrize(
+    "cls, type_", [(QRangeSlider, int), (QDoubleRangeSlider, float)]
+)
+def test_default_value_types(qtbot, cls, type_):
+    """The default value, range and page step have the slider's type."""
+    sld = cls()
+    qtbot.addWidget(sld)
+    for value in (*sld.value(), sld.minimum(), sld.maximum(), sld.pageStep()):
+        assert type(value) is type_

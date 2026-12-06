@@ -58,6 +58,14 @@ class QElidingLabel(_GenericEliding, QLabel):
         self._text = txt
         super().setText(self._elidedText())
 
+    def setNum(self, num: float) -> None:
+        super().setNum(num)  # (to format it like QLabel)
+        self.setText(super().text())
+
+    def clear(self) -> None:
+        super().clear()
+        self._text = ""
+
     def resizeEvent(self, event: QResizeEvent) -> None:
         event.accept()
         super().setText(self._elidedText())

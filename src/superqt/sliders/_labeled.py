@@ -50,43 +50,43 @@ class _SliderProxy:
     def setValue(self, value: Any) -> None:
         self._slider.setValue(value)
 
-    def sliderPosition(self) -> int:
+    def sliderPosition(self) -> Any:
         return self._slider.sliderPosition()
 
-    def setSliderPosition(self, pos: int) -> None:
+    def setSliderPosition(self, pos: Any) -> None:
         self._slider.setSliderPosition(pos)
 
-    def minimum(self) -> int:
+    def minimum(self) -> float:
         return self._slider.minimum()
 
-    def setMinimum(self, minimum: int) -> None:
+    def setMinimum(self, minimum: float) -> None:
         self._slider.setMinimum(minimum)
 
-    def maximum(self) -> int:
+    def maximum(self) -> float:
         return self._slider.maximum()
 
-    def setMaximum(self, maximum: int) -> None:
+    def setMaximum(self, maximum: float) -> None:
         self._slider.setMaximum(maximum)
 
-    def singleStep(self):
+    def singleStep(self) -> float:
         return self._slider.singleStep()
 
-    def setSingleStep(self, step: int) -> None:
+    def setSingleStep(self, step: float) -> None:
         self._slider.setSingleStep(step)
 
-    def pageStep(self) -> int:
+    def pageStep(self) -> float:
         return self._slider.pageStep()
 
-    def setPageStep(self, step: int) -> None:
+    def setPageStep(self, step: float) -> None:
         self._slider.setPageStep(step)
 
     def setRange(self, min: float, max: float) -> None:
         self._slider.setRange(min, max)
 
-    def tickInterval(self) -> int:
+    def tickInterval(self) -> float:
         return self._slider.tickInterval()
 
-    def setTickInterval(self, interval: int) -> None:
+    def setTickInterval(self, interval: float) -> None:
         self._slider.setTickInterval(interval)
 
     def tickPosition(self) -> QSlider.TickPosition:
@@ -450,7 +450,7 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
             self._max_label.setValue(self._slider.maximum())
         self._reposition_labels()
 
-    def setRange(self, min: int, max: int) -> None:
+    def setRange(self, min: float, max: float) -> None:
         self._on_range_changed(min, max)
 
     def _add_labels(self, layout: QBoxLayout, inverted: bool = False) -> None:
