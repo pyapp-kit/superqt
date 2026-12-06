@@ -62,7 +62,10 @@ class QElidingLineEdit(_GenericEliding, QLineEdit):
         NOTE: we set the QLineEdit private text to the elided version
         """
         self._text = text
-        super().setText(text if self.hasFocus() else self._elidedText())
+        if not self.hasFocus():
+            super().setText(self._elidedText())
+        elif text != super().text():  # (or it'd move the cursor to the end)
+            super().setText(text)
 
     def clear(self) -> None:
         super().clear()

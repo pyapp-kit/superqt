@@ -92,6 +92,20 @@ def test_set_text_with_focus_eliding_line_edit(qtbot):
     assert QLineEdit.text(wdg) == TEXT  # (shown in full, for editing)
 
 
+def test_set_text_while_typing_eliding_line_edit(qtbot):
+    """Setting the text being typed (e.g. from a model) doesn't move the cursor."""
+    wdg = QElidingLineEdit("time")
+    qtbot.addWidget(wdg)
+    with qtbot.waitActive(wdg):
+        wdg.show()
+        wdg.activateWindow()
+    wdg.setFocus()
+    wdg.textEdited.connect(wdg.setText)
+    wdg.setCursorPosition(2)
+    qtbot.keyClicks(wdg, "XY")
+    assert wdg.text() == "tiXYme"
+
+
 def test_elided_text_fits_eliding_line_edit(qtbot):
     """The elided text fits inside the frame and text margins.
 
