@@ -26,6 +26,16 @@ def _check_exponent(exponent: float) -> None:
         raise ValueError("exponent must be greater than 0")
 
 
+def _check_minimum(mapping: str, minimum: float) -> None:
+    if mapping == "log" and minimum <= 0:
+        raise ValueError("with 'log' mapping the minimum must be greater than 0")
+    if mapping == "log_zero" and minimum != 0:
+        raise ValueError(
+            "with 'log_zero' mapping the minimum must be 0 "
+            "(setLogStart sets where the log part starts)"
+        )
+
+
 class QLabeledMappedSlider(QLabeledDoubleSlider):
     """A labeled float slider whose value follows a non-linear curve.
 
@@ -40,17 +50,22 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
 
     ``"log_zero"``: like ``"log"``, but the far left of the slider is 0
 
-    For settings where 0 means "off". With a range of 0.001 to 1, the far left
-    is 0 and the rest of the slider runs from 0.001 to 1 as with ``"log"``.
-    The minimum is where the log part starts and must be greater than 0; 0
-    itself sits at the far left. Values between 0 and the minimum become the
-    minimum.
+    For settings where 0 means "off". The minimum must be 0, and ``setLogStart``
+    sets where the log part starts (default: maximum / 1000). With a range of
+    0 to 1 and a log start of 0.001, the far left is 0 and the rest of the
+    slider runs from 0.001 to 1 as with ``"log"``. Values between 0 and the log
+    start become the log start. Switching a ``"log"`` slider to ``"log_zero"``
+    keeps its range as the log part and adds 0 at the far left.
 
     ``"power"``: ``value = minimum + (maximum - minimum) * p ** exponent``
 
     With a range of 0 to 1000, the middle of the slider is 500 for
     ``exponent=1`` (a normal linear slider) and 250 for ``exponent=2``.
     Larger exponents give finer control near the minimum, which can be 0.
+
+    With ``"log"`` and ``"log_zero"`` the label shows the low end of the log
+    part to 2 significant digits (4 decimals for 0.001), until ``setDecimals``
+    is called.
     """
 
     # Set here, not in __init__: the parent's __init__ already calls our methods,
@@ -60,6 +75,8 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
     _mapped_minimum: float = 0.01
     _mapped_maximum: float = 1.0
     _mapped_value: float = 0.01
+    _log_start: float | None = None  # None: maximum / 1000
+    _auto_decimals: bool = True  # decimals follow the minimum until setDecimals
 
     @overload
     def __init__(self, parent: QWidget | None = ...) -> None: ...
@@ -71,6 +88,11 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        # The parent forwards the inner slider's sliderMoved, which carries the
+        # handle position (0 to 1). Emit the mapped value instead.
+        self._slider.sliderMoved.disconnect()
+        self._slider.sliderMoved.connect(self._on_slider_moved)
+        self._auto_decimals = True  # the parent's __init__ called setDecimals(2)
         self._slider.setRange(0, 1)
         self._slider.setSingleStep(0.01)
         self._slider.setPageStep(0.1)
@@ -81,18 +103,31 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
 
     def setMapping(self, mapping: Mapping) -> None:
         _check_mapping(mapping)
-        if mapping != "power" and self._mapped_minimum <= 0:
-            raise ValueError(
-                f"with {mapping!r} mapping the minimum must be greater than 0"
-            )
+        minimum = self._mapped_minimum
+        if mapping == "log_zero" and minimum != 0:
+            # 0 goes at the far left; a minimum above 0 becomes the log start
+            if minimum > 0 and self._log_start is None:
+                self._log_start = minimum
+            minimum = 0.0
+        elif mapping == "log" and self._mapping == "log_zero":
+            minimum = self.logStart()  # drop the 0, keep the log part
+        _check_minimum(mapping, minimum)
         self._mapping = mapping
-        self._label.setRange(self._labelMinimum(), self._mapped_maximum)
-        # which values are allowed depends on the mapping, so clamp again
-        old_value = self._mapped_value
-        self._mapped_value = self._clamp(old_value)
-        self._moveHandleToValue()
-        if self._mapped_value != old_value:
-            self.valueChanged.emit(self._mapped_value)
+        # sets the label, and clamps the value to what the mapping allows
+        self.setRange(minimum, self._mapped_maximum)
+
+    def logStart(self) -> float:
+        """Where the log part of a ``"log_zero"`` slider starts."""
+        if self._log_start is None:
+            return self._mapped_maximum / 1000
+        return min(self._log_start, self._mapped_maximum)
+
+    def setLogStart(self, start: float) -> None:
+        """Set where the log part of a ``"log_zero"`` slider starts."""
+        if start <= 0:
+            raise ValueError("the log start must be greater than 0")
+        self._log_start = float(start)
+        self.setRange(self._mapped_minimum, self._mapped_maximum)
 
     def exponent(self) -> float:
         return self._exponent
@@ -115,19 +150,21 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
         self.setRange(min(self._mapped_minimum, maximum), maximum)
 
     def setRange(self, minimum: float, maximum: float) -> None:
-        if self._mapping != "power" and minimum <= 0:
-            raise ValueError(
-                f"with {self._mapping!r} mapping the minimum must be greater than 0"
-            )
+        _check_minimum(self._mapping, minimum)
         self._mapped_minimum = float(minimum)
         self._mapped_maximum = float(max(minimum, maximum))
-        self._label.setRange(self._labelMinimum(), self._mapped_maximum)
+        self._updateDecimals()
+        self._label.setRange(self._mapped_minimum, self._mapped_maximum)
         old_value = self._mapped_value
         self._mapped_value = self._clamp(old_value)
         self._moveHandleToValue()
         self.rangeChanged.emit(self._mapped_minimum, self._mapped_maximum)
         if self._mapped_value != old_value:
             self.valueChanged.emit(self._mapped_value)
+
+    def setDecimals(self, prec: int) -> None:
+        self._auto_decimals = False
+        super().setDecimals(prec)
 
     def value(self) -> float:
         return self._mapped_value
@@ -140,32 +177,40 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
         self._moveHandleToValue()
         self.valueChanged.emit(value)
 
-    def _labelMinimum(self) -> float:
-        return 0.0 if self._mapping == "log_zero" else self._mapped_minimum
+    def _updateDecimals(self) -> None:
+        # With a log mapping small values need more than the default 2 decimals,
+        # or the label shows 0.00 and pressing Enter in it changes the value.
+        if self._auto_decimals and self._mapping != "power" and self._low() > 0:
+            decimals = max(2, 1 - math.floor(math.log10(self._low())))
+            super().setDecimals(decimals)
+
+    def _low(self) -> float:
+        # the low end of the curve: the log start for "log_zero", else the minimum
+        return self.logStart() if self._mapping == "log_zero" else self._mapped_minimum
 
     def _clamp(self, value: float) -> float:
         value = float(value)
         if self._mapping == "log_zero" and value <= 0:
             return 0.0
-        return min(max(value, self._mapped_minimum), self._mapped_maximum)
+        return min(max(value, self._low()), self._mapped_maximum)
 
     def _toValue(self, position: float) -> float:
-        lo, hi = self._mapped_minimum, self._mapped_maximum
+        lo, hi = self._low(), self._mapped_maximum
+        if self._mapping == "power":
+            return float(lo + (hi - lo) * position**self._exponent)
         if self._mapping == "log_zero" and position <= 0:
             return 0.0
-        if self._mapping in ("log", "log_zero"):
-            return float(lo * (hi / lo) ** position)
-        return float(lo + (hi - lo) * position**self._exponent)
+        if hi <= lo:
+            return hi
+        return float(lo * (hi / lo) ** position)
 
     def _toPosition(self, value: float) -> float:
-        lo, hi = self._mapped_minimum, self._mapped_maximum
-        if hi == lo:
+        lo, hi = self._low(), self._mapped_maximum
+        if hi <= lo or (self._mapping == "log_zero" and value <= 0):
             return 0.0
-        if self._mapping == "log_zero" and value <= 0:
-            return 0.0
-        if self._mapping in ("log", "log_zero"):
-            return math.log(value / lo) / math.log(hi / lo)
-        return float(((value - lo) / (hi - lo)) ** (1 / self._exponent))
+        if self._mapping == "power":
+            return float(((value - lo) / (hi - lo)) ** (1 / self._exponent))
+        return math.log(value / lo) / math.log(hi / lo)
 
     def _moveHandleToValue(self) -> None:
         self._label.setValue(self._mapped_value)
@@ -180,6 +225,9 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
         self._mapped_value = self._toValue(position)
         self._label.setValue(self._mapped_value)
         self.valueChanged.emit(self._mapped_value)
+
+    def _on_slider_moved(self, position: float) -> None:
+        self.sliderMoved.emit(self._toValue(position))
 
     def _on_slider_range_changed(self, min_: float, max_: float) -> None:
         # The inner slider's range is always 0 to 1; setRange emits the real one.
