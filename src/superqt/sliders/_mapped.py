@@ -99,9 +99,11 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
         self.setRange(0.01, 1.0)
 
     def mapping(self) -> Mapping:
+        """The mapping: "log", "log_zero" or "power"."""
         return self._mapping
 
     def setMapping(self, mapping: Mapping) -> None:
+        """Set the mapping: "log", "log_zero" or "power"."""
         _check_mapping(mapping)
         minimum = self._mapped_minimum
         if mapping == "log_zero" and minimum != 0:
@@ -130,9 +132,11 @@ class QLabeledMappedSlider(QLabeledDoubleSlider):
         self.setRange(self._mapped_minimum, self._mapped_maximum)
 
     def exponent(self) -> float:
+        """The exponent of the "power" mapping (default 3)."""
         return self._exponent
 
     def setExponent(self, exponent: float) -> None:
+        """Set the exponent of the "power" mapping; it must be greater than 0."""
         _check_exponent(exponent)
         self._exponent = float(exponent)
         self._moveHandleToValue()
