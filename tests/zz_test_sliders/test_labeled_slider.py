@@ -5,7 +5,14 @@ from unittest.mock import Mock
 import pytest
 from qtpy.QtCore import QEvent, Qt
 from qtpy.QtGui import QFocusEvent, QFont
-from qtpy.QtWidgets import QApplication, QWidget
+from qtpy.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QSlider,
+    QStyle,
+    QStyleOptionFrame,
+    QWidget,
+)
 
 from superqt import (
     QLabeledDoubleRangeSlider,
@@ -13,6 +20,7 @@ from superqt import (
     QLabeledRangeSlider,
     QLabeledSlider,
 )
+from superqt.sliders._labeled import _TEXT_INDENT, SliderLabel
 
 
 def test_labeled_slider_api(qtbot):
@@ -43,22 +51,75 @@ def test_edge_label_position_no_label(cls, qtbot):
     assert slider._label.value() == 30
 
 
-def test_edge_label_shows_range(qtbot):
-    slider = QLabeledSlider()
+@pytest.mark.parametrize(
+    "alignment",
+    [
+        Qt.AlignmentFlag.AlignRight,
+        Qt.AlignmentFlag.AlignLeft,
+        Qt.AlignmentFlag.AlignCenter,
+    ],
+)
+def test_edge_label_shows_range(alignment, qtbot):
+    """The " / maximum" looks exactly as if it were part of the label's text."""
+    slider = QLabeledDoubleSlider()
     qtbot.addWidget(slider)
     mode = slider.EdgeLabelMode
     slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
-    slider.setValue(20)
-    slider.setRange(0, 50)  # (the value doesn't change: only the suffix)
-    assert slider._label.text() == "20 / 50"
+    slider.setDecimals(-1)
+    slider.setRange(0, 1)
+    label = slider._label
+    label.setAlignment(alignment)
+    whole = SliderLabel(QSlider(), alignment=alignment)
+    qtbot.addWidget(whole)
 
-    # when the user starts editing, the label shows only the number
-    QApplication.sendEvent(slider._label, QFocusEvent(QEvent.Type.FocusIn))
-    assert slider._label.text() == "20"
-    slider._label.setText("30")
-    slider._label.editingFinished.emit()
-    assert slider.value() == 30
-    assert slider._label.text() == "30 / 50"
+    def looks_whole() -> bool:
+        whole.setFont(label.font())
+        whole.setFixedSize(label.size())
+        QLineEdit.setText(whole, label.text() + label.suffix())
+        return label.grab().toImage() == whole.grab().toImage()
+
+    slider.setValue(0.5)
+    assert label.text() == "0.5"  # (the user edits only the number)
+    assert looks_whole()
+    slider.setRange(0, 2)  # (the value doesn't change: only the suffix)
+    assert looks_whole()
+    font = label.font()
+    font.setPointSize(font.pointSize() - 2)
+    label.setFont(font)
+    assert looks_whole()
+
+
+@pytest.mark.parametrize(
+    "cls, decimals, range_, value, text",
+    [
+        (QLabeledSlider, 0, (-10_000_000, 10_000_000), 1_234_567, "1234567"),
+        (QLabeledDoubleSlider, 5, (0, 1000), 0, "0.00000"),  # (set before the range)
+        (QLabeledDoubleSlider, -1, (0, 1), 1 / 3, None),  # (as many decimals as fit)
+        (QLabeledDoubleSlider, 2, (-1, 0), -1.23e-100, None),  # (fewer digits)
+    ],
+)
+def test_edge_label_range_fits(cls, decimals, range_, value, text, qtbot):
+    """A value isn't cut off by the " / maximum" (with fewer digits, if needed)."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    mode = slider.EdgeLabelMode
+    slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
+    if cls is QLabeledDoubleSlider:
+        slider.setDecimals(decimals)
+    slider.setRange(*range_)
+    slider.setValue(value)
+    slider.show()  # (Qt resizes hidden widgets when shown)
+    label = slider._label
+    opt = QStyleOptionFrame()
+    label.initStyleOption(opt)
+    rect = label.style().subElementRect(
+        QStyle.SubElement.SE_LineEditContents, opt, label
+    )
+    room = rect.marginsRemoved(label.textMargins()).width() - 2 * _TEXT_INDENT
+    # (or Qt scrolls the text, as `QLineEdit::paintEvent` does)
+    assert label.fontMetrics().horizontalAdvance(label.text()) + 1 <= room
+    if text is not None:
+        assert label.text() == text
 
 
 def test_label_tabular_digits(qtbot):
