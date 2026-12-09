@@ -3,7 +3,7 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
-from qtpy.QtCore import QEvent, Qt
+from qtpy.QtCore import QEvent, QObject, Qt
 from qtpy.QtGui import QFocusEvent, QFont
 from qtpy.QtWidgets import (
     QApplication,
@@ -120,6 +120,34 @@ def test_edge_label_range_fits(cls, decimals, range_, value, text, qtbot):
     assert label.fontMetrics().horizontalAdvance(label.text()) + 1 <= room
     if text is not None:
         assert label.text() == text
+
+
+class _PaintCounter(QObject):
+    def __init__(self) -> None:
+        super().__init__()
+        self.count = 0
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Paint:
+            self.count += 1
+        return False
+
+
+def test_edge_label_repaints_new_maximum(qtbot):
+    """A new maximum is shown, even if the label's size doesn't change."""
+    slider = QLabeledSlider()
+    qtbot.addWidget(slider)
+    mode = slider.EdgeLabelMode
+    slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
+    slider.setRange(0, 100)
+    counter = _PaintCounter()
+    slider._label.installEventFilter(counter)
+    slider.show()
+    qtbot.waitUntil(lambda: counter.count > 0)
+    QApplication.processEvents()
+    counter.count = 0
+    slider.setMaximum(200)  # (as wide as 100: only " / 100" changes)
+    qtbot.waitUntil(lambda: counter.count > 0)
 
 
 def test_label_tabular_digits(qtbot):
@@ -449,10 +477,14 @@ def test_switch_windows_while_typing(cls, change, qtbot):
 
 
 @pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
-def test_range_change_while_typing_keeps_cursor(cls, qtbot):
+@pytest.mark.parametrize("show_range", [False, True])
+def test_range_change_while_typing_keeps_cursor(cls, show_range, qtbot):
     """A range change (by the app) while typing in the label doesn't move the cursor."""
     slider = cls()
     qtbot.addWidget(slider)
+    if show_range:  # (" / maximum" changes too, and so does the label's width)
+        mode = slider.EdgeLabelMode
+        slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
     slider.setValue(72)
     label = _focused_label(qtbot, slider)
     label.setCursorPosition(1)

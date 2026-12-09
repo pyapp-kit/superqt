@@ -862,6 +862,7 @@ class SliderLabel(QLineEdit):
         self._prefix = prefix
         self._update_text_margins()
         self._update_size()
+        self.update()  # (it's painted: see `paintEvent`)
 
     def suffix(self) -> str:
         return self._suffix
@@ -870,6 +871,7 @@ class SliderLabel(QLineEdit):
         self._suffix = suffix
         self._update_text_margins()
         self._update_size()
+        self.update()  # (it's painted: see `paintEvent`)
 
     # --------------- private ----------------
 
@@ -995,9 +997,12 @@ class SliderLabel(QLineEdit):
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
-        # fit the number to its new room, unless the user is editing it
+        # fit the number to its new room, unless the user is editing it (and only if
+        # it changes: setting the same text would still move the cursor)
         if (self._prefix or self._suffix) and not self.isModified():
-            self.updateText()
+            text = self._fitting(self._format_value(self._value))
+            if text != self.text():
+                self.setText(text)
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
