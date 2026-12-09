@@ -3,9 +3,9 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
-from qtpy.QtCore import QEvent
+from qtpy.QtCore import QEvent, Qt
 from qtpy.QtGui import QFocusEvent, QFont
-from qtpy.QtWidgets import QApplication
+from qtpy.QtWidgets import QApplication, QWidget
 
 from superqt import (
     QLabeledDoubleRangeSlider,
@@ -269,3 +269,131 @@ def test_qlabeled_range_slider_large_range_does_not_typeerror(qtbot):
     v = sld.value()
     assert v[0] == 20
     assert v[1] == 60 * 10**9
+
+
+def _focused_label(qtbot, slider):
+    """Show `slider`, and focus its (last) label, as a user clicking into it."""
+    with qtbot.waitActive(slider):
+        slider.show()
+        slider.activateWindow()
+    is_range = isinstance(slider.value(), tuple)
+    label = slider._handle_labels[-1] if is_range else slider._label
+    label.setFocus()
+    assert label.hasFocus()
+    label.selectAll()
+    return label
+
+
+@pytest.mark.parametrize(
+    "cls",
+    [
+        QLabeledSlider,
+        QLabeledDoubleSlider,
+        QLabeledRangeSlider,
+        QLabeledDoubleRangeSlider,
+    ],
+)
+@pytest.mark.parametrize("finish", ["enter", "focus out"])
+def test_type_value_into_focused_label(cls, finish, qtbot):
+    """Typing a value into a label, then pressing Enter (or leaving), sets it."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    is_range = isinstance(slider.value(), tuple)
+    slider.setValue((20, 72) if is_range else 72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClicks(label, "42")
+    if finish == "enter":
+        qtbot.keyClick(label, Qt.Key.Key_Return)
+    else:
+        label.clearFocus()
+    value = slider.value()
+    assert (value[-1] if is_range else value) == 42
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+def test_type_value_with_range_suffix(cls, qtbot):
+    """Typing a value works when the label shows "value / maximum"."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelMode(
+        cls.EdgeLabelMode.LabelIsValue | cls.EdgeLabelMode.LabelIsRange
+    )
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClicks(label, "42")
+    qtbot.keyClick(label, Qt.Key.Key_Return)
+    assert slider.value() == 42
+
+
+def test_context_menu_keeps_typed_text(qtbot):
+    """Opening and closing the label's context menu keeps what was typed."""
+    slider = QLabeledSlider()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelMode(
+        slider.EdgeLabelMode.LabelIsValue | slider.EdgeLabelMode.LabelIsRange
+    )
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClicks(label, "42")
+    menu = label.createStandardContextMenu()
+    qtbot.addWidget(menu)
+    menu.popup(label.mapToGlobal(label.rect().center()))
+    QApplication.processEvents()
+    assert label.hasFocus()  # (the menu has no focus widget)
+    assert label.text() == "42"
+    # when the menu closes, Qt sends this to the label, as it kept the focus (but
+    # some platforms, like offscreen, deactivate the window instead)
+    event = QFocusEvent(QEvent.Type.FocusIn, Qt.FocusReason.PopupFocusReason)
+    QApplication.sendEvent(label, event)
+    assert label.text() == "42"
+    menu.close()
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+@pytest.mark.parametrize(
+    "change", [None, "value", "range", "value and range", "value and prefix"]
+)
+def test_switch_windows_while_typing(cls, change, qtbot):
+    """Unfinished typing is kept while another window is active."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelMode(
+        cls.EdgeLabelMode.LabelIsValue | cls.EdgeLabelMode.LabelIsRange
+    )
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClick(label, Qt.Key.Key_Backspace)  # (empty: not a number yet)
+    other = QWidget()
+    qtbot.addWidget(other)
+    with qtbot.waitActive(other):
+        other.show()
+        other.activateWindow()
+    assert label.text() == ""
+    set_value = change in ("value", "value and range", "value and prefix")
+    if set_value:  # (the app changes it meanwhile)
+        slider.setValue(50)
+    if change in ("range", "value and range"):
+        slider.setRange(0, 200)
+    elif change == "value and prefix":
+        slider._label.setPrefix("$")
+    with qtbot.waitActive(slider):
+        slider.activateWindow()
+    assert label.hasFocus()
+    fifty = "50" if cls is QLabeledSlider else "50.00"
+    assert label.text() == (fifty if set_value else "")
+    if not set_value:
+        qtbot.keyClicks(label, "42")
+    qtbot.keyClick(label, Qt.Key.Key_Return)
+    assert slider.value() == (50 if set_value else 42)
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+def test_range_change_while_typing_keeps_cursor(cls, qtbot):
+    """A range change (by the app) while typing in the label doesn't move the cursor."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    label.setCursorPosition(1)
+    slider.setRange(0, 200)
+    assert label.cursorPosition() == 1
