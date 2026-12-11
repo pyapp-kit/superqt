@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from enum import IntEnum, IntFlag, auto
 from typing import TYPE_CHECKING, Any, overload
 
@@ -8,6 +9,7 @@ from qtpy.QtCore import (
     Property,
     QEvent,
     QMargins,
+    QObject,
     QPoint,
     QPointF,
     QRect,
@@ -18,12 +20,9 @@ from qtpy.QtCore import (
 from qtpy.QtGui import (
     QDoubleValidator,
     QFont,
-    QFontMetrics,
     QFontMetricsF,
     QPainter,
     QPaintEvent,
-    QResizeEvent,
-    QValidator,
 )
 from qtpy.QtWidgets import (
     QAbstractSlider,
@@ -223,7 +222,7 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
         self._slider.setOrientation(orientation)
         marg = (0, 0, 0, 0)
         if orientation == Qt.Orientation.Vertical:
-            layout = QVBoxLayout()
+            layout: QBoxLayout = QVBoxLayout()
             if not self._edge_label_position:
                 layout.addWidget(self._slider, alignment=Qt.AlignmentFlag.AlignHCenter)
             elif self._edge_label_position == LabelPosition.LabelsBelow:
@@ -235,7 +234,7 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
             self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.setSpacing(1)
         else:
-            layout = QHBoxLayout()  # type: ignore
+            layout = QHBoxLayout()
             if not self._edge_label_position:
                 layout.addWidget(self._slider)
             elif self._edge_label_position == LabelPosition.LabelsRight:
@@ -277,7 +276,7 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
         if opt is EdgeLabelMode.LabelIsRange:
             raise ValueError(
                 "mode must be one of 'EdgeLabelMode.NoLabel' or "
-                "'EdgeLabelMode.LabelIsValue' or"
+                "'EdgeLabelMode.LabelIsValue' or "
                 "'EdgeLabelMode.LabelIsValue | EdgeLabelMode.LabelIsRange'."
             )
 
@@ -294,7 +293,6 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
             if self.isVisible():
                 self._label.show()
             self._label.setMode(opt)
-            self._label.setRange(self._slider.minimum(), self._slider.maximum())
             self._label.setValue(self._slider.value())
             self.layout().setContentsMargins(0, 0, 0, 0)
 
@@ -309,7 +307,6 @@ class QLabeledSlider(_SliderProxy, QAbstractSlider):
 
         self._edge_label_position = opt
         self._label.setVisible(bool(opt))
-        # TODO: make double clickable to edit
         self.setOrientation(self.orientation())
 
     # putting this after labelMode methods for the sake of mypy
@@ -356,7 +353,6 @@ class QLabeledDoubleSlider(QLabeledSlider):
         self.setDecimals(2)
 
     def _setValue(self, value: float) -> None:
-        """Convert the value from float to int before setting the slider value."""
         self._slider.setValue(value)
 
     def _rename_signals(self) -> None:
@@ -402,6 +398,7 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
         self.label_shift_y = 0
 
         self._slider = self._slider_class()
+        self._slider.installEventFilter(self)  # (see `eventFilter`)
         self._slider.valueChanged.connect(self.valueChanged.emit)
         self._slider.sliderPressed.connect(self.sliderPressed.emit)
         self._slider.sliderReleased.connect(self.sliderReleased.emit)
@@ -450,17 +447,13 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
     def setEdgeLabelMode(self, opt: EdgeLabelMode) -> None:
         """Set `EdgeLabelMode`, controls what is shown at the min/max labels."""
         self._edge_label_mode = opt
-        if not self._edge_label_mode:
-            self._min_label.hide()
-            self._max_label.hide()
-        else:
+        for label in (self._min_label, self._max_label):
+            if not opt:
+                label.hide()
+                continue
             if self.isVisible():
-                self._min_label.show()
-                self._max_label.show()
-            self._min_label.setMode(opt)
-            self._min_label.setRange(self._slider.minimum(), self._slider.maximum())
-            self._max_label.setMode(opt)
-            self._max_label.setRange(self._slider.minimum(), self._slider.maximum())
+                label.show()
+            label.setMode(opt)
         if opt == EdgeLabelMode.LabelIsValue:
             v0, *_, v1 = self._slider.value()
             self._min_label.setValue(v0)
@@ -535,9 +528,12 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
         for label in self._handle_labels:
             label._clamp_values = not self._expand_range_on_handle_edit
 
-    def resizeEvent(self, a0: Any) -> None:
-        super().resizeEvent(a0)
-        self._reposition_labels()
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        # (the handle labels are centered on the handles: see `_reposition_labels`)
+        moved = obj is self._slider and event.type() == QEvent.Type.Move
+        if moved or event.type() == QEvent.Type.Resize:
+            self._reposition_labels()
+        return super().eventFilter(obj, event)
 
     # putting this after methods above for the sake of mypy
     LabelPosition = LabelPosition
@@ -641,6 +637,7 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
                 s.valueEdited.connect(self._on_slider_label_edited)
                 s.editingFinished.connect(self.editingFinished)
                 s.setValue(val)
+                s.installEventFilter(self)  # (see `eventFilter`)
                 self._handle_labels.append(s)
         else:
             for val, label in zip(v, self._handle_labels, strict=False):
@@ -669,15 +666,10 @@ class QLabeledRangeSlider(_SliderProxy, QAbstractSlider):
             self._max_label.setValue(max)
         self._reposition_labels()
 
-    # def setValue(self, value) -> None:
-    #     super().setValue(value)
-    #     self.sliderChange(QSlider.SliderValueChange)
-
 
 class QLabeledDoubleRangeSlider(QLabeledRangeSlider):
     _slider_class = QDoubleRangeSlider
     _slider: QDoubleRangeSlider
-    frangeChanged = Signal(float, float)
 
     @overload
     def __init__(self, parent: QWidget | None = ...) -> None: ...
@@ -691,10 +683,6 @@ class QLabeledDoubleRangeSlider(QLabeledRangeSlider):
         super().__init__(*args, **kwargs)
         self.setDecimals(2)
 
-    def _rename_signals(self) -> None:
-        super()._rename_signals()
-        self.rangeChanged = self.frangeChanged
-
     def decimals(self) -> int:
         return self._min_label.decimals()
 
@@ -704,17 +692,14 @@ class QLabeledDoubleRangeSlider(QLabeledRangeSlider):
         for lbl in self._handle_labels:
             lbl.setDecimals(prec)
 
-    def _getBarColor(self) -> QtGui.QBrush:
-        return self._slider.barColor
-
-    def _setBarColor(self, color: str) -> None:
-        self._slider.barColor = color
-
-    barColor = Property(QtGui.QBrush, _getBarColor, _setBarColor)
-    """The color of the bar between the first and last handle."""
-
 
 class SliderLabel(QLineEdit):
+    """An editable number beside a slider: its value, or an end of its range.
+
+    Its text is only the number: a suffix (like " / maximum") is painted beside it
+    (see `paintEvent`).
+    """
+
     valueEdited = Signal(float)
 
     def __init__(
@@ -727,12 +712,12 @@ class SliderLabel(QLineEdit):
         super().__init__(parent=parent)
         self._index = index
         self._clamp_values = True
-        self._prefix = ""
+        self._mode = EdgeLabelMode.LabelIsValue
         self._suffix = ""
         self._min = slider.minimum()
         self._max = slider.maximum()
         self._value = self._min
-        self._decimals = -1
+        self._decimals = 0
         # use digits of equal width, so the text doesn't shift as the value changes
         # (`setFeature` is new in Qt 6.7)
         font = self.font()
@@ -740,190 +725,148 @@ class SliderLabel(QLineEdit):
             font.setFeature(QFont.Tag("tnum"), 1)
             self.setFont(font)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
-        self.textChanged.connect(self._update_text_margins)
-        self.setMode(EdgeLabelMode.LabelIsValue)
-        self.setDecimals(0)  # calls updateText
+        self.setAlignment(alignment)
+        self.setStyleSheet("background:transparent; border: 0;")
         validator = QDoubleValidator(self)
         validator.setNotation(QDoubleValidator.Notation.ScientificNotation)
         self.setValidator(validator)
-
         slider.rangeChanged.connect(self.setRange)
-        slider.rangeChanged.connect(self._update_size)
-        self.setAlignment(alignment)
-        self.setStyleSheet("background:transparent; border: 0;")
+        self.textChanged.connect(self._update_text_margins)
         self.editingFinished.connect(self._editing_finished)
-        self.editingFinished.connect(self._silent_clear_focus)
-        self._update_size()
+        self._refit(reformat=True)
 
-    def _editing_finished(self):
-        self._silent_clear_focus()
-        self.setValue(float(self.text()))
-        self.valueEdited.emit(self.value())
-
-    def setRange(self, min_: float, max_: float) -> None:
-        if self._mode == EdgeLabelMode.LabelIsRange:
-            max_val = max(abs(min_), abs(max_))
-            n_digits = max(len(str(int(max_val))), 7)
-            upper_bound = int("9" * n_digits)
-            self._min = -upper_bound
-            self._max = upper_bound
-            self._update_size()
-        else:
-            max_ = max(max_, min_)
-            self._min = min_
-            self._max = max_
-
-    def setDecimals(self, prec: int) -> None:
-        # super().setDecimals(prec)
-        self._decimals = prec
-        self.updateText()
-        self._update_size()
-
-    def decimals(self) -> int:
-        """Return the number of decimals used in the label."""
-        return self._decimals
+    # ------------------ value, range and format ------------------
 
     def value(self) -> float:
         return self._value
 
     def setValue(self, val: Any) -> None:
         if self._clamp_values:
-            if val < self._min:
-                val = self._min
-            elif val > self._max:
-                val = self._max
+            low, high = self._min, self._max
+            if self._mode == EdgeLabelMode.LabelIsRange:
+                # (a range end can be typed past the range: up to 7 digits, or as many
+                # as the range has)
+                high = max(10 ** len(str(int(max(abs(low), abs(high))))) - 1, _LARGEST)
+                low = -high
+            val = min(max(val, low), high)
         self._value = val
-        self.updateText()
+        self._refit(reformat=True)
 
-    def _format_value(self, value):
-        val = float(value)
-        use_scientific = (abs(val) < 0.0001 or abs(val) > 9999999.0) and val != 0.0
-        font_metrics = QFontMetrics(self.font())
-        eight_len = _fm_width(font_metrics, "8")
-
-        available_chars = self.width() // eight_len
-
-        total, _fraction = f"{val:.<f}".split(".")
-
-        if len(total) > available_chars:
-            use_scientific = True
-
-        if self._decimals < 0:
-            if use_scientific:
-                mantissa, exponent = f"{val:.{available_chars}e}".split("e")
-                mantissa = mantissa.rstrip("0").rstrip(".")
-                if len(mantissa) + len(exponent) + 1 < available_chars:
-                    text = f"{mantissa}e{exponent}"
-                else:
-                    decimals = max(available_chars - len(exponent) - 3, 2)
-                    text = f"{val:.{decimals}e}"
-
-            else:
-                decimals = max(available_chars - len(total) - 1, 2)
-                text = f"{val:.{decimals}f}"
-                text = text.rstrip("0").rstrip(".")
-        else:
-            if use_scientific:
-                mantissa, exponent = f"{val:.{self._decimals}e}".split("e")
-                mantissa = mantissa.rstrip("0").rstrip(".")
-                text = f"{mantissa}e{exponent}"
-            else:
-                text = f"{val:.{self._decimals}f}"
-        if text == "":
-            text = "0"
-        return text
-
-    def updateText(self) -> None:
-        text = self._format_value(self._value)
-        self.setText(self._fitting(text))
-        if self._mode == EdgeLabelMode.LabelIsRange:
-            self._update_size()
-
-    def minimum(self):
+    def minimum(self) -> float:
         return self._min
-
-    def setMaximum(self, max_: float) -> None:
-        self.setRange(self._min, max_)
-
-    def maximum(self):
-        return self._max
 
     def setMinimum(self, min_: float) -> None:
         self.setRange(min_, self._max)
 
+    def maximum(self) -> float:
+        return self._max
+
+    def setMaximum(self, max_: float) -> None:
+        self.setRange(self._min, max_)
+
+    def setRange(self, min_: float, max_: float) -> None:
+        self._min, self._max = min_, max(max_, min_)
+        self._refit()
+
+    def decimals(self) -> int:
+        """Return the number of decimals used in the label."""
+        return self._decimals
+
+    def setDecimals(self, prec: int) -> None:
+        self._decimals = prec
+        self._refit(reformat=True)
+
     def setMode(self, opt: EdgeLabelMode) -> None:
         self._mode = opt
-        self._update_size()
-
-    def prefix(self) -> str:
-        return self._prefix
-
-    def setPrefix(self, prefix: str) -> None:
-        self._prefix = prefix
-        self._update_text_margins()
-        self._update_size()
-        self.update()  # (it's painted: see `paintEvent`)
+        self._refit()
 
     def suffix(self) -> str:
         return self._suffix
 
     def setSuffix(self, suffix: str) -> None:
         self._suffix = suffix
-        self._update_text_margins()
-        self._update_size()
+        self._refit()
         self.update()  # (it's painted: see `paintEvent`)
 
     # --------------- private ----------------
+
+    def _editing_finished(self) -> None:
+        self._silent_clear_focus()
+        self.setValue(float(self.text()))
+        self.valueEdited.emit(self.value())
 
     def _silent_clear_focus(self) -> None:
         with signals_blocked(self):
             self.clearFocus()
 
-    def _get_size(self):
-        # fontmetrics to measure the width of text
-        fm = QFontMetrics(self.font())
-        h = self.sizeHint().height()
-        fixed_content = self.prefix() + self.suffix() + " "
+    def _refit(self, reformat: bool = False) -> None:
+        # size the label for the widest number it shows (see `_room`), then format the
+        # number: always for a new value or decimals (`reformat`), otherwise only if
+        # the user isn't editing it
+        room = self._room()
+        width = room + 2 * _TEXT_INDENT + 1  # (Qt's room for the cursor)
+        width += self.width() - self._contents().width()  # (the frame and padding)
+        self.setFixedSize(width, self._height())
+        if reformat or not self.isModified():
+            new = self._format_value(self._value, room)
+            if new != self.text():  # (setting the same text would move the cursor)
+                self.setText(new)
+            self.setModified(False)  # (as `setText` would)
+        self._update_text_margins()
 
-        if self._mode & EdgeLabelMode.LabelIsValue:
-            # determine width based on min/max/specialValue, formatted
-            # with current settings to ensure spacing is correct
-            mintext = self._format_value(self.minimum())[:18]
-            maxtext = self._format_value(self.maximum())[:18]
-            w = max(0, _fm_width(fm, mintext + fixed_content))
-            w = max(w, _fm_width(fm, maxtext + fixed_content))
-            if self._prefix or self._suffix:  # (the number has no room to spare)
-                # also the widest plain numbers (larger ones are in scientific
-                # notation: see `_format_value`), with automatic decimals: at least 2
-                decimals = self._decimals if self._decimals >= 0 else 2
-                lo, hi = self.minimum(), self.maximum()
-                for v in (lo, hi, -9999999, 9999999):
-                    if abs(v := min(max(v, lo), hi)) <= 9999999:
-                        text = f"{v:.{decimals}f}"[:18] + fixed_content
-                        w = max(w, _fm_width(fm, text))
-            if self._mode & EdgeLabelMode.LabelIsRange:
-                w += 8  # it seems as thought suffix() is not enough
-        else:
-            w = max(0, _fm_width(fm, self._format_value(self.value()))) + 3
-
-        w += 3  # cursor blinking space
-        # get the final size hint
+    def _height(self) -> int:
         opt = QStyleOption()
-        # self.initStyleOption(opt)
-        return self.style().sizeFromContents(
-            QStyle.ContentsType.CT_LineEdit, opt, QSize(w, h), self
-        )
+        size = QSize(0, self.sizeHint().height())
+        contents = QStyle.ContentsType.CT_LineEdit
+        return self.style().sizeFromContents(contents, opt, size, self).height()
 
-    def _update_size(self, *_: Any) -> None:
-        self.setFixedSize(self._get_size())
+    def _format_value(self, value: Any, room: int) -> str:
+        # the most precise text (see `_texts`) that fits in `room`
+        texts = self._texts(float(value))
+        fit = next((text for text in texts if self._width(text) <= room), None)
+        return fit if fit is not None else min(texts, key=self._width)
 
-    def validate(
-        self, input_: str | None, pos: int
-    ) -> tuple[QValidator.State, str, int]:
-        # fake like an integer spinbox
-        if input_ and "." in input_ and self.decimals() < 1:
-            return QValidator.State.Invalid, input_, len(input_)
-        return super().validate(input_, pos)
+    def _texts(self, val: float) -> list[str]:
+        # how a number can be shown, from the most to the least precise
+        dec = self._decimals
+        if dec >= 0:  # (see `_with_decimals`)
+            text = _with_decimals(val, dec)
+            # (and 0, not 0.00000, beside 1e-05)
+            return [_trimmed(text)] if "e" in text else [text, _trimmed(text)]
+        if not _is_scientific(val):  # (automatic: as many decimals as fit, at least 2)
+            most = max(_DIGITS - len(str(int(abs(val)))), 2)
+            return [_trimmed(f"{val:.{d}f}") for d in range(most, 1, -1)]
+        texts = [_trimmed(f"{val:.{d}e}") for d in range(_DIGITS - 1, -1, -1)]
+        if abs(val) < 1:  # (or rounded, to fit beside the larger numbers in the range)
+            texts.append(f"{val:.0f}")
+        return texts
+
+    def _room(self) -> int:
+        # the width of the widest number the label shows with all its digits (and the
+        # suffix): with automatic decimals, only the smallest numbers in a range that
+        # also has larger ones may need fewer digits to fit (see `_texts`)
+        if self._mode == EdgeLabelMode.LabelIsRange:  # (sized for its value)
+            numbers = [float(self._value)]
+        else:  # (the range's ends, and its largest numbers in plain notation)
+            numbers = [float(self._min), float(self._max)]
+            numbers += [n for n in (-_LARGEST, _LARGEST) if self._min < n < self._max]
+        if self._decimals >= 0:
+            shapes = [_with_decimals(n, self._decimals) for n in numbers]
+        else:  # (automatic: 2 significant digits of the smallest number, and at least
+            # 2 decimals; or 3 significant digits, in scientific notation)
+            plain = [abs(n) for n in numbers if n and not _is_scientific(n)]
+            dec = max([2] + [1 - _exponent(n) for n in plain])
+            shapes = [
+                f"{n:.2e}" if _is_scientific(n) else f"{n:.{dec}f}" for n in numbers
+            ]
+        # (by unrounded widths: digits that look as wide when rounded may not be)
+        widest = max("0123456789", key=QFontMetricsF(self.font()).horizontalAdvance)
+        to_widest = str.maketrans("0123456789", widest * 10)
+        return max(self._width(shape.translate(to_widest)) for shape in shapes)
+
+    def _width(self, text: str) -> int:
+        # (with the suffix, rounded as Qt rounds the text's width)
+        return self.fontMetrics().horizontalAdvance(text + self._suffix)
 
     def _contents(self) -> QRect:
         # where the style puts the text (before the text margins)
@@ -933,95 +876,80 @@ class SliderLabel(QLineEdit):
             QStyle.SubElement.SE_LineEditContents, opt, self
         )
 
-    def _fitting(self, text: str) -> str:
-        # beside a prefix or suffix, with fewer digits if the number doesn't fit
-        if not (self._prefix or self._suffix):
-            return text
-        fm = self.fontMetrics()
-        room = self._contents().width() - 2 * _TEXT_INDENT
-        val = float(self._value)
-        mantissa, sci, _ = text.partition("e")
-        decimals = len(mantissa.partition(".")[2])
-        texts = [text]
-        if not sci:  # (fewer decimals, but not none for a fraction: "0.5" isn't "0")
-            texts += [f"{val:.{d}f}" for d in range(decimals - 1, abs(val) < 1, -1)]
-        for d in range(decimals - 1 if sci else 2, -1, -1):
-            mantissa, _, exponent = f"{val:.{d}e}".partition("e")
-            texts.append(f"{mantissa.rstrip('0').rstrip('.')}e{exponent}")
-        texts.append(f"{val:.{max(self._decimals, 0)}f}")  # (rounded to the decimals)
-        # (they fit if the whole text would: see `_update_text_margins`; otherwise
-        # Qt scrolls it, as in `paintEvent`)
-        width = fm.horizontalAdvance
-        fits = [t for t in texts if width(self._prefix + t + self._suffix) + 1 <= room]
-        return fits[0] if fits else min(texts, key=width)
-
     def _update_text_margins(self, *_: Any) -> None:
-        # leave room for the prefix and suffix, so that the number is where it would
-        # be if they were part of the text (rounded as Qt rounds the text's width)
+        # leave room for the suffix, so that the number is where it would be if the
+        # suffix were part of the text (rounded as Qt rounds the text's width)
         fm = self.fontMetrics()
-        left = fm.horizontalAdvance(self._prefix)
-        right = fm.horizontalAdvance(self._prefix + self.text() + self._suffix)
-        right -= left + fm.horizontalAdvance(self.text())
-        margins = QMargins(left, 0, right, 0)
+        right = fm.horizontalAdvance(self.text() + self._suffix)
+        margins = QMargins(0, 0, right - fm.horizontalAdvance(self.text()), 0)
         if margins != self.textMargins():
             self.setTextMargins(margins)
 
     def paintEvent(self, event: QPaintEvent) -> None:
         super().paintEvent(event)
-        if not (self._prefix or self._suffix):
+        if not self._suffix:
             return
-        # draw the prefix and suffix (in the text margins) where Qt would draw them if
-        # they were part of the text: Qt aligns the number as below, unless it's
-        # scrolled (it doesn't fit), following `QLineEdit::paintEvent`
+        # draw the suffix (in the right text margin) where Qt would draw it if it were
+        # part of the text: Qt aligns the number as below, unless it's scrolled (it
+        # doesn't fit), following `QLineEdit::paintEvent`
         rect = self._contents().marginsRemoved(self.textMargins())
         room = rect.width() - 2 * _TEXT_INDENT
         used = self.fontMetrics().horizontalAdvance(self.text()) + 1
         align = QStyle.visualAlignment(self.layoutDirection(), self.alignment())
         fm = QFontMetricsF(self.font())
-        if used > room:  # (scrolled: put them at the ends of the number's room)
-            left = rect.x() - fm.horizontalAdvance(self._prefix)
-            right = rect.right() + 1.0
+        if used > room:  # (scrolled: put it at the end of the number's room)
+            x = rect.right() + 1.0
         else:
             scroll = 0
             if align & Qt.AlignmentFlag.AlignRight:
                 scroll = used - room + 1
             elif align & Qt.AlignmentFlag.AlignHCenter:
                 scroll = int((used - room) / 2)
-            left = rect.x() + _TEXT_INDENT - scroll - self.textMargins().left()
-            right = left + fm.horizontalAdvance(self._prefix + self.text())
+            x = rect.x() + _TEXT_INDENT - scroll + fm.horizontalAdvance(self.text())
         baseline = self.cursorRect().y() + fm.ascent()  # (as Qt draws the text)
         painter = QPainter(self)
         painter.setPen(self.palette().color(QtGui.QPalette.ColorRole.Text))
-        painter.drawText(QPointF(left, baseline), self._prefix)
-        painter.drawText(QPointF(right, baseline), self._suffix)
-
-    def resizeEvent(self, event: QResizeEvent) -> None:
-        super().resizeEvent(event)
-        # fit the number to its new room, unless the user is editing it (and only if
-        # it changes: setting the same text would still move the cursor)
-        if (self._prefix or self._suffix) and not self.isModified():
-            text = self._fitting(self._format_value(self._value))
-            if text != self.text():
-                self.setText(text)
+        painter.drawText(QPointF(x, baseline), self._suffix)
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
-        if event.type() == QEvent.Type.FontChange:
-            self._update_text_margins()
-
-    def showEvent(self, event: Any) -> None:
-        # need to update size after showing
-        # to handle the qss font size change
-        super().showEvent(event)
-        self._update_size()
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self._refit()
 
 
 # how far Qt's line edits indent their text (`QLineEditPrivate::horizontalMargin`: 2px
-# since Qt 4.8, on all platforms)
+# since Qt 4.6, on all platforms)
 _TEXT_INDENT = 2
+# numbers between these are shown in plain notation, others in scientific notation
+_SMALLEST, _LARGEST = 1e-4, 9_999_999
+# how many significant digits a float always has
+_DIGITS = sys.float_info.dig
 
 
-def _fm_width(fm: QFontMetrics, text: str) -> int:
-    if hasattr(fm, "horizontalAdvance"):
-        return fm.horizontalAdvance(text)
-    return fm.width(text)
+def _is_scientific(val: float) -> bool:
+    return val != 0 and not _SMALLEST <= abs(val) <= _LARGEST
+
+
+def _exponent(val: float) -> int:
+    # (in scientific notation: -25 for 2.35e-25)
+    return int(f"{val:e}".partition("e")[2])
+
+
+def _with_decimals(val: float, decimals: int) -> str:
+    # `val` as precise as `decimals` (but no more digits than a float has), in plain
+    # or scientific notation: 2.35e-25 for 27 decimals (not 2.3456780000000001e-25),
+    # and 0.00 for 2 decimals (not 1.23e-05)
+    if _is_scientific(val):
+        places = min(decimals, decimals + _exponent(val), _DIGITS - 1)
+        if places >= 0:
+            return f"{val:.{places}e}"
+    places = max(min(decimals, _DIGITS - len(str(int(abs(val))))), 0)
+    return f"{val:.{places}f}"
+
+
+def _trimmed(text: str) -> str:
+    # (without trailing zeros: 0.5, not 0.50; and 1.5e-05, not 1.50e-05)
+    number, e, exponent = text.partition("e")
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    return number + e + exponent
