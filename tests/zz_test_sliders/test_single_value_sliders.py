@@ -258,3 +258,28 @@ def test_slider_with_equal_min_max(sld: _GenericSlider, qtbot):
     assert sld.minimum() == 0
     assert sld.maximum() == 0
     assert sld.value() == 0
+
+
+def test_double_slider_init_with_property_kwargs(qtbot):
+    # value before maximum: the value must be bounded by the final range
+    sld = QDoubleSlider(
+        Qt.Orientation.Vertical,
+        value=150.5,
+        minimum=0.5,
+        maximum=200.5,
+        singleStep=0.5,
+        pageStep=2.5,
+        tickInterval=10,
+        invertedAppearance=True,
+        toolTip="tip",
+    )
+    qtbot.addWidget(sld)
+    assert sld.orientation() == Qt.Orientation.Vertical
+    assert sld.minimum() == 0.5
+    assert sld.maximum() == 200.5
+    assert sld.value() == 150.5
+    assert sld.singleStep() == 0.5
+    assert sld.pageStep() == 2.5
+    assert sld.tickInterval() == 10
+    assert sld.invertedAppearance()
+    assert sld.toolTip() == "tip"
