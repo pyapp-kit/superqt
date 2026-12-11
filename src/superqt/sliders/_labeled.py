@@ -4,8 +4,27 @@ from enum import IntEnum, IntFlag, auto
 from typing import TYPE_CHECKING, Any, overload
 
 from qtpy import QtGui
-from qtpy.QtCore import Property, QPoint, QSize, Qt, Signal
-from qtpy.QtGui import QDoubleValidator, QFocusEvent, QFont, QFontMetrics, QValidator
+from qtpy.QtCore import (
+    Property,
+    QEvent,
+    QMargins,
+    QPoint,
+    QPointF,
+    QRect,
+    QSize,
+    Qt,
+    Signal,
+)
+from qtpy.QtGui import (
+    QDoubleValidator,
+    QFont,
+    QFontMetrics,
+    QFontMetricsF,
+    QPainter,
+    QPaintEvent,
+    QResizeEvent,
+    QValidator,
+)
 from qtpy.QtWidgets import (
     QAbstractSlider,
     QBoxLayout,
@@ -14,6 +33,7 @@ from qtpy.QtWidgets import (
     QSlider,
     QStyle,
     QStyleOption,
+    QStyleOptionFrame,
     QVBoxLayout,
     QWidget,
 )
@@ -720,6 +740,7 @@ class SliderLabel(QLineEdit):
             font.setFeature(QFont.Tag("tnum"), 1)
             self.setFont(font)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.textChanged.connect(self._update_text_margins)
         self.setMode(EdgeLabelMode.LabelIsValue)
         self.setDecimals(0)  # calls updateText
         validator = QDoubleValidator(self)
@@ -814,10 +835,7 @@ class SliderLabel(QLineEdit):
 
     def updateText(self) -> None:
         text = self._format_value(self._value)
-        # add the prefix and suffix, except while the user is editing the number
-        if not self.hasFocus():
-            text = f"{self._prefix}{text}{self._suffix}"
-        self.setText(text)
+        self.setText(self._fitting(text))
         if self._mode == EdgeLabelMode.LabelIsRange:
             self._update_size()
 
@@ -842,16 +860,18 @@ class SliderLabel(QLineEdit):
 
     def setPrefix(self, prefix: str) -> None:
         self._prefix = prefix
-        self.updateText()
+        self._update_text_margins()
         self._update_size()
+        self.update()  # (it's painted: see `paintEvent`)
 
     def suffix(self) -> str:
         return self._suffix
 
     def setSuffix(self, suffix: str) -> None:
         self._suffix = suffix
-        self.updateText()
+        self._update_text_margins()
         self._update_size()
+        self.update()  # (it's painted: see `paintEvent`)
 
     # --------------- private ----------------
 
@@ -872,6 +892,15 @@ class SliderLabel(QLineEdit):
             maxtext = self._format_value(self.maximum())[:18]
             w = max(0, _fm_width(fm, mintext + fixed_content))
             w = max(w, _fm_width(fm, maxtext + fixed_content))
+            if self._prefix or self._suffix:  # (the number has no room to spare)
+                # also the widest plain numbers (larger ones are in scientific
+                # notation: see `_format_value`), with automatic decimals: at least 2
+                decimals = self._decimals if self._decimals >= 0 else 2
+                lo, hi = self.minimum(), self.maximum()
+                for v in (lo, hi, -9999999, 9999999):
+                    if abs(v := min(max(v, lo), hi)) <= 9999999:
+                        text = f"{v:.{decimals}f}"[:18] + fixed_content
+                        w = max(w, _fm_width(fm, text))
             if self._mode & EdgeLabelMode.LabelIsRange:
                 w += 8  # it seems as thought suffix() is not enough
         else:
@@ -896,20 +925,100 @@ class SliderLabel(QLineEdit):
             return QValidator.State.Invalid, input_, len(input_)
         return super().validate(input_, pos)
 
-    def focusInEvent(self, event: QFocusEvent) -> None:
-        super().focusInEvent(event)
-        # the user is about to edit the number: remove the prefix and suffix
-        self.setText(self._format_value(self._value))
+    def _contents(self) -> QRect:
+        # where the style puts the text (before the text margins)
+        opt = QStyleOptionFrame()
+        self.initStyleOption(opt)
+        return self.style().subElementRect(
+            QStyle.SubElement.SE_LineEditContents, opt, self
+        )
 
-    def focusOutEvent(self, event: QFocusEvent) -> None:
-        super().focusOutEvent(event)
-        self.updateText()
+    def _fitting(self, text: str) -> str:
+        # beside a prefix or suffix, with fewer digits if the number doesn't fit
+        if not (self._prefix or self._suffix):
+            return text
+        fm = self.fontMetrics()
+        room = self._contents().width() - 2 * _TEXT_INDENT
+        val = float(self._value)
+        mantissa, sci, _ = text.partition("e")
+        decimals = len(mantissa.partition(".")[2])
+        texts = [text]
+        if not sci:  # (fewer decimals, but not none for a fraction: "0.5" isn't "0")
+            texts += [f"{val:.{d}f}" for d in range(decimals - 1, abs(val) < 1, -1)]
+        for d in range(decimals - 1 if sci else 2, -1, -1):
+            mantissa, _, exponent = f"{val:.{d}e}".partition("e")
+            texts.append(f"{mantissa.rstrip('0').rstrip('.')}e{exponent}")
+        texts.append(f"{val:.{max(self._decimals, 0)}f}")  # (rounded to the decimals)
+        # (they fit if the whole text would: see `_update_text_margins`; otherwise
+        # Qt scrolls it, as in `paintEvent`)
+        width = fm.horizontalAdvance
+        fits = [t for t in texts if width(self._prefix + t + self._suffix) + 1 <= room]
+        return fits[0] if fits else min(texts, key=width)
+
+    def _update_text_margins(self, *_: Any) -> None:
+        # leave room for the prefix and suffix, so that the number is where it would
+        # be if they were part of the text (rounded as Qt rounds the text's width)
+        fm = self.fontMetrics()
+        left = fm.horizontalAdvance(self._prefix)
+        right = fm.horizontalAdvance(self._prefix + self.text() + self._suffix)
+        right -= left + fm.horizontalAdvance(self.text())
+        margins = QMargins(left, 0, right, 0)
+        if margins != self.textMargins():
+            self.setTextMargins(margins)
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        super().paintEvent(event)
+        if not (self._prefix or self._suffix):
+            return
+        # draw the prefix and suffix (in the text margins) where Qt would draw them if
+        # they were part of the text: Qt aligns the number as below, unless it's
+        # scrolled (it doesn't fit), following `QLineEdit::paintEvent`
+        rect = self._contents().marginsRemoved(self.textMargins())
+        room = rect.width() - 2 * _TEXT_INDENT
+        used = self.fontMetrics().horizontalAdvance(self.text()) + 1
+        align = QStyle.visualAlignment(self.layoutDirection(), self.alignment())
+        fm = QFontMetricsF(self.font())
+        if used > room:  # (scrolled: put them at the ends of the number's room)
+            left = rect.x() - fm.horizontalAdvance(self._prefix)
+            right = rect.right() + 1.0
+        else:
+            scroll = 0
+            if align & Qt.AlignmentFlag.AlignRight:
+                scroll = used - room + 1
+            elif align & Qt.AlignmentFlag.AlignHCenter:
+                scroll = int((used - room) / 2)
+            left = rect.x() + _TEXT_INDENT - scroll - self.textMargins().left()
+            right = left + fm.horizontalAdvance(self._prefix + self.text())
+        baseline = self.cursorRect().y() + fm.ascent()  # (as Qt draws the text)
+        painter = QPainter(self)
+        painter.setPen(self.palette().color(QtGui.QPalette.ColorRole.Text))
+        painter.drawText(QPointF(left, baseline), self._prefix)
+        painter.drawText(QPointF(right, baseline), self._suffix)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        # fit the number to its new room, unless the user is editing it (and only if
+        # it changes: setting the same text would still move the cursor)
+        if (self._prefix or self._suffix) and not self.isModified():
+            text = self._fitting(self._format_value(self._value))
+            if text != self.text():
+                self.setText(text)
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.FontChange:
+            self._update_text_margins()
 
     def showEvent(self, event: Any) -> None:
         # need to update size after showing
         # to handle the qss font size change
         super().showEvent(event)
         self._update_size()
+
+
+# how far Qt's line edits indent their text (`QLineEditPrivate::horizontalMargin`: 2px
+# since Qt 4.8, on all platforms)
+_TEXT_INDENT = 2
 
 
 def _fm_width(fm: QFontMetrics, text: str) -> int:

@@ -3,9 +3,16 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
-from qtpy.QtCore import QEvent
+from qtpy.QtCore import QEvent, QObject, Qt
 from qtpy.QtGui import QFocusEvent, QFont
-from qtpy.QtWidgets import QApplication
+from qtpy.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QSlider,
+    QStyle,
+    QStyleOptionFrame,
+    QWidget,
+)
 
 from superqt import (
     QLabeledDoubleRangeSlider,
@@ -13,6 +20,7 @@ from superqt import (
     QLabeledRangeSlider,
     QLabeledSlider,
 )
+from superqt.sliders._labeled import _TEXT_INDENT, SliderLabel
 
 
 def test_labeled_slider_api(qtbot):
@@ -43,22 +51,103 @@ def test_edge_label_position_no_label(cls, qtbot):
     assert slider._label.value() == 30
 
 
-def test_edge_label_shows_range(qtbot):
+@pytest.mark.parametrize(
+    "alignment",
+    [
+        Qt.AlignmentFlag.AlignRight,
+        Qt.AlignmentFlag.AlignLeft,
+        Qt.AlignmentFlag.AlignCenter,
+    ],
+)
+def test_edge_label_shows_range(alignment, qtbot):
+    """The " / maximum" looks exactly as if it were part of the label's text."""
+    slider = QLabeledDoubleSlider()
+    qtbot.addWidget(slider)
+    mode = slider.EdgeLabelMode
+    slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
+    slider.setDecimals(-1)
+    slider.setRange(0, 1)
+    label = slider._label
+    label.setAlignment(alignment)
+    whole = SliderLabel(QSlider(), alignment=alignment)
+    qtbot.addWidget(whole)
+
+    def looks_whole() -> bool:
+        whole.setFont(label.font())
+        whole.setFixedSize(label.size())
+        QLineEdit.setText(whole, label.text() + label.suffix())
+        return label.grab().toImage() == whole.grab().toImage()
+
+    slider.setValue(0.5)
+    assert label.text() == "0.5"  # (the user edits only the number)
+    assert looks_whole()
+    slider.setRange(0, 2)  # (the value doesn't change: only the suffix)
+    assert looks_whole()
+    font = label.font()
+    font.setPointSize(font.pointSize() - 2)
+    label.setFont(font)
+    assert looks_whole()
+
+
+@pytest.mark.parametrize(
+    "cls, decimals, range_, value, text",
+    [
+        (QLabeledSlider, 0, (-10_000_000, 10_000_000), 1_234_567, "1234567"),
+        (QLabeledDoubleSlider, 5, (0, 1000), 0, "0.00000"),  # (set before the range)
+        (QLabeledDoubleSlider, -1, (0, 1), 1 / 3, None),  # (as many decimals as fit)
+        (QLabeledDoubleSlider, 2, (-1, 0), -1.23e-100, None),  # (fewer digits)
+    ],
+)
+def test_edge_label_range_fits(cls, decimals, range_, value, text, qtbot):
+    """A value isn't cut off by the " / maximum" (with fewer digits, if needed)."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    mode = slider.EdgeLabelMode
+    slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
+    if cls is QLabeledDoubleSlider:
+        slider.setDecimals(decimals)
+    slider.setRange(*range_)
+    slider.setValue(value)
+    slider.show()  # (Qt resizes hidden widgets when shown)
+    label = slider._label
+    opt = QStyleOptionFrame()
+    label.initStyleOption(opt)
+    rect = label.style().subElementRect(
+        QStyle.SubElement.SE_LineEditContents, opt, label
+    )
+    room = rect.marginsRemoved(label.textMargins()).width() - 2 * _TEXT_INDENT
+    # (or Qt scrolls the text, as `QLineEdit::paintEvent` does)
+    assert label.fontMetrics().horizontalAdvance(label.text()) + 1 <= room
+    if text is not None:
+        assert label.text() == text
+
+
+class _PaintCounter(QObject):
+    def __init__(self) -> None:
+        super().__init__()
+        self.count = 0
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Paint:
+            self.count += 1
+        return False
+
+
+def test_edge_label_repaints_new_maximum(qtbot):
+    """A new maximum is shown, even if the label's size doesn't change."""
     slider = QLabeledSlider()
     qtbot.addWidget(slider)
     mode = slider.EdgeLabelMode
     slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
-    slider.setValue(20)
-    slider.setRange(0, 50)  # (the value doesn't change: only the suffix)
-    assert slider._label.text() == "20 / 50"
-
-    # when the user starts editing, the label shows only the number
-    QApplication.sendEvent(slider._label, QFocusEvent(QEvent.Type.FocusIn))
-    assert slider._label.text() == "20"
-    slider._label.setText("30")
-    slider._label.editingFinished.emit()
-    assert slider.value() == 30
-    assert slider._label.text() == "30 / 50"
+    slider.setRange(0, 100)
+    counter = _PaintCounter()
+    slider._label.installEventFilter(counter)
+    slider.show()
+    qtbot.waitUntil(lambda: counter.count > 0)
+    QApplication.processEvents()
+    counter.count = 0
+    slider.setMaximum(200)  # (as wide as 100: only " / 100" changes)
+    qtbot.waitUntil(lambda: counter.count > 0)
 
 
 def test_label_tabular_digits(qtbot):
@@ -269,3 +358,135 @@ def test_qlabeled_range_slider_large_range_does_not_typeerror(qtbot):
     v = sld.value()
     assert v[0] == 20
     assert v[1] == 60 * 10**9
+
+
+def _focused_label(qtbot, slider):
+    """Show `slider`, and focus its (last) label, as a user clicking into it."""
+    with qtbot.waitActive(slider):
+        slider.show()
+        slider.activateWindow()
+    is_range = isinstance(slider.value(), tuple)
+    label = slider._handle_labels[-1] if is_range else slider._label
+    label.setFocus()
+    assert label.hasFocus()
+    label.selectAll()
+    return label
+
+
+@pytest.mark.parametrize(
+    "cls",
+    [
+        QLabeledSlider,
+        QLabeledDoubleSlider,
+        QLabeledRangeSlider,
+        QLabeledDoubleRangeSlider,
+    ],
+)
+@pytest.mark.parametrize("finish", ["enter", "focus out"])
+def test_type_value_into_focused_label(cls, finish, qtbot):
+    """Typing a value into a label, then pressing Enter (or leaving), sets it."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    is_range = isinstance(slider.value(), tuple)
+    slider.setValue((20, 72) if is_range else 72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClicks(label, "42")
+    if finish == "enter":
+        qtbot.keyClick(label, Qt.Key.Key_Return)
+    else:
+        label.clearFocus()
+    value = slider.value()
+    assert (value[-1] if is_range else value) == 42
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+def test_type_value_with_range_suffix(cls, qtbot):
+    """Typing a value works when the label shows "value / maximum"."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelMode(
+        cls.EdgeLabelMode.LabelIsValue | cls.EdgeLabelMode.LabelIsRange
+    )
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClicks(label, "42")
+    qtbot.keyClick(label, Qt.Key.Key_Return)
+    assert slider.value() == 42
+
+
+def test_context_menu_keeps_typed_text(qtbot):
+    """Opening and closing the label's context menu keeps what was typed."""
+    slider = QLabeledSlider()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelMode(
+        slider.EdgeLabelMode.LabelIsValue | slider.EdgeLabelMode.LabelIsRange
+    )
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClicks(label, "42")
+    menu = label.createStandardContextMenu()
+    qtbot.addWidget(menu)
+    menu.popup(label.mapToGlobal(label.rect().center()))
+    QApplication.processEvents()
+    assert label.hasFocus()  # (the menu has no focus widget)
+    assert label.text() == "42"
+    # when the menu closes, Qt sends this to the label, as it kept the focus (but
+    # some platforms, like offscreen, deactivate the window instead)
+    event = QFocusEvent(QEvent.Type.FocusIn, Qt.FocusReason.PopupFocusReason)
+    QApplication.sendEvent(label, event)
+    assert label.text() == "42"
+    menu.close()
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+@pytest.mark.parametrize(
+    "change", [None, "value", "range", "value and range", "value and prefix"]
+)
+def test_switch_windows_while_typing(cls, change, qtbot):
+    """Unfinished typing is kept while another window is active."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    slider.setEdgeLabelMode(
+        cls.EdgeLabelMode.LabelIsValue | cls.EdgeLabelMode.LabelIsRange
+    )
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    qtbot.keyClick(label, Qt.Key.Key_Backspace)  # (empty: not a number yet)
+    other = QWidget()
+    qtbot.addWidget(other)
+    with qtbot.waitActive(other):
+        other.show()
+        other.activateWindow()
+    assert label.text() == ""
+    set_value = change in ("value", "value and range", "value and prefix")
+    if set_value:  # (the app changes it meanwhile)
+        slider.setValue(50)
+    if change in ("range", "value and range"):
+        slider.setRange(0, 200)
+    elif change == "value and prefix":
+        slider._label.setPrefix("$")
+    with qtbot.waitActive(slider):
+        slider.activateWindow()
+    assert label.hasFocus()
+    fifty = "50" if cls is QLabeledSlider else "50.00"
+    assert label.text() == (fifty if set_value else "")
+    if not set_value:
+        qtbot.keyClicks(label, "42")
+    qtbot.keyClick(label, Qt.Key.Key_Return)
+    assert slider.value() == (50 if set_value else 42)
+
+
+@pytest.mark.parametrize("cls", [QLabeledSlider, QLabeledDoubleSlider])
+@pytest.mark.parametrize("show_range", [False, True])
+def test_range_change_while_typing_keeps_cursor(cls, show_range, qtbot):
+    """A range change (by the app) while typing in the label doesn't move the cursor."""
+    slider = cls()
+    qtbot.addWidget(slider)
+    if show_range:  # (" / maximum" changes too, and so does the label's width)
+        mode = slider.EdgeLabelMode
+        slider.setEdgeLabelMode(mode.LabelIsValue | mode.LabelIsRange)
+    slider.setValue(72)
+    label = _focused_label(qtbot, slider)
+    label.setCursorPosition(1)
+    slider.setRange(0, 200)
+    assert label.cursorPosition() == 1
