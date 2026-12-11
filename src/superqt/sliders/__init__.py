@@ -8,6 +8,7 @@ from ._labeled import (
     QLabeledRangeSlider,
     QLabeledSlider,
 )
+from ._mapped import QLabeledMappedSlider
 from ._sliders import QDoubleRangeSlider, QDoubleSlider, QRangeSlider
 
 __all__ = [
@@ -15,6 +16,7 @@ __all__ = [
     "QDoubleSlider",
     "QLabeledDoubleRangeSlider",
     "QLabeledDoubleSlider",
+    "QLabeledMappedSlider",
     "QLabeledRangeSlider",
     "QLabeledSlider",
     "QRangeSlider",
