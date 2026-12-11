@@ -49,7 +49,7 @@ class QElidingLineEdit(_GenericEliding, QLineEdit):
     # Reimplemented QT methods
 
     def text(self) -> str:
-        """Return the label's text being shown.
+        """Return the line edit's full text (not the elided text being shown).
 
         If no text has been set this will return an empty string.
         """

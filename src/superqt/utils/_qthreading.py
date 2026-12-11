@@ -149,7 +149,7 @@ class WorkerBase(QRunnable, Generic[_R]):
 
     @property
     def is_running(self) -> bool:
-        """Whether the worker has been started."""
+        """Whether the worker is running (it's been started, and hasn't finished)."""
         return self._running
 
     def run(self) -> None:
@@ -206,7 +206,7 @@ class WorkerBase(QRunnable, Generic[_R]):
 
         The end-user should never need to call this function.
         But subclasses must implement this method (See
-        [`GeneratorFunction.work`][superqt.utils._qthreading.GeneratorWorker.work] for
+        [`GeneratorWorker.work`][superqt.utils._qthreading.GeneratorWorker.work] for
         an example implementation). Minimally, it should check `self.abort_requested`
         periodically and exit if True.
 
@@ -215,13 +215,8 @@ class WorkerBase(QRunnable, Generic[_R]):
         ```python
         class MyWorker(WorkerBase):
             def work(self):
-                i = 0
-                while True:
+                for _ in range(100):
                     if self.abort_requested:
-                        self.aborted.emit()
-                        break
-                    i += 1
-                    if i > max_iters:
                         break
                     time.sleep(0.5)
         ```
@@ -266,7 +261,7 @@ class WorkerBase(QRunnable, Generic[_R]):
 
     @classmethod
     def await_workers(cls, msecs: int | None = None) -> None:
-        """Ask all workers to quit, and wait up to `msec` for quit.
+        """Ask all workers to quit, and wait up to `msecs` for quit.
 
         Attempts to clean up all running workers by calling `worker.quit()`
         method.  Any workers in the `WorkerBase._worker_set` set will have this
@@ -377,7 +372,7 @@ class GeneratorWorker(WorkerBase, Generic[_Y, _S, _R]):
     Parameters
     ----------
     func : callable
-        The function being run in another thread.  May be a generator function.
+        The generator function to run in another thread.
     SignalsClass : type, optional
         A QObject subclass that contains signals, by default
         GeneratorWorkerSignals
@@ -536,7 +531,7 @@ def create_worker(
     func : Callable
         The function to call in another thread.
     _start_thread : bool
-        Whether to immediaetly start the thread.  If False, the returned worker
+        Whether to immediately start the thread.  If False, the returned worker
         must be manually started with `worker.start()`. by default it will be
         `False` if the `_connect` argument is `None`, otherwise `True`.
     _connect : Dict[str, Union[Callable, Sequence]], optional
@@ -662,13 +657,12 @@ def thread_worker(
     worker_class: type[WorkerBase] | None = None,
     ignore_errors: bool = False,
 ):
-    """Decorator that runs a function in a separate thread when called.
+    """Decorator that makes a function return a worker that runs it in another thread.
 
     When called, the decorated function returns a
     [`WorkerBase`][superqt.utils.WorkerBase].  See
     [`create_worker`][superqt.utils.create_worker] for additional keyword arguments that
-    can be used
-    when calling the function.
+    can be used when calling the function.
 
     The returned worker will have these signals:
 
@@ -692,9 +686,9 @@ def thread_worker(
     And these methods:
 
     - **quit**: ask the thread to quit
-    - **toggle_paused**: toggle the running state of the thread.
+    - **toggle_pause**: toggle the running state of the thread.
     - **send**: send a value into the generator.  (This requires that your
-      decorator function uses the `value = yield` syntax)
+      decorated function uses the `value = yield` syntax)
 
     Parameters
     ----------
@@ -702,9 +696,9 @@ def thread_worker(
         Function to call in another thread.  For communication between threads
         may be a generator function.
     start_thread : bool
-        Whether to immediaetly start the thread.  If False, the returned worker
+        Whether to immediately start the thread.  If False, the returned worker
         must be manually started with `worker.start()`. by default it will be
-        `False` if the `_connect` argument is `None`, otherwise `True`.
+        `False` if the `connect` argument is `None`, otherwise `True`.
     connect : Dict[str, Union[Callable, Sequence]]
         A mapping of `"signal_name"` -> `callable` or list of `callable`:
         callback functions to connect to the various signals offered by the
@@ -721,7 +715,7 @@ def thread_worker(
     Returns
     -------
     callable
-        function that creates a worker, puts it in a new thread and returns
+        function that creates a worker (and starts it, if `start_thread`) and returns
         the worker instance.
 
     Examples
@@ -734,13 +728,14 @@ def thread_worker(
         while i <= end:
             time.sleep(0.1)
             yield i
+            i += 1
 
         # do teardown
         return "anything"
 
 
-    # call the function to start running in another thread.
-    worker = long_function()
+    # call the function to create a worker (it doesn't run until it's started)
+    worker = long_function(0, 10)
 
     # connect signals here if desired... or they may be added using the
     # `connect` argument in the `@thread_worker` decorator... in which
@@ -802,7 +797,13 @@ def new_worker_qthread(
 ):
     """Convenience function to start a worker in a `QThread`.
 
-    thread, not as the actual code or object that runs in that
+    In most cases, the `@thread_worker` decorator is sufficient and preferable.
+    But this allows the user to completely customize the Worker object.
+    However, they must then maintain control over the thread and clean up
+    appropriately.
+
+    A QThread object is not a thread! It should be thought of as a class to
+    *manage* a thread, not as the actual code or object that runs in that
     thread.  The QThread object is created on the main thread and lives there.
 
     Worker objects which derive from QObject are the things that actually do
@@ -814,7 +815,7 @@ def new_worker_qthread(
         standard "single-threaded" signals & slots, note that inter-thread
         signals and slots (automatically) use an event-based QueuedConnection, while
         intra-thread signals use a DirectConnection. See [Signals and Slots Across
-        Threads](https://doc.qt.io/qt-6/threads-qobject.html#signals-and-slots-across-threads>)
+        Threads](https://doc.qt.io/qt-6/threads-qobject.html#signals-and-slots-across-threads)
 
     Parameters
     ----------
@@ -835,8 +836,8 @@ def new_worker_qthread(
 
     Returns
     -------
-    worker : WorkerBase
-        The created worker.
+    worker : QObject
+        The created instance of `Worker`.
     thread : QThread
         The thread on which the worker is running.
 

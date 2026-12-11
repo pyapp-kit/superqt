@@ -107,19 +107,24 @@ class IconOptionDict(TypedDict, total=False):
 class IconOpts:
     """Options for rendering an icon.
 
+    Options that aren't given are taken from the icon's own options (those passed to
+    `icon()`).
+
     Parameters
     ----------
     glyph_key : str, optional
-        The key of the glyph to use, e.g. `'fa5s.smile'`, by default `None`
+        The key of the glyph to use, e.g. `'fa5s.smile'`.
     scale_factor : float, optional
-        The scale factor to use, by default `None`
+        The scale factor to use.
     color : ValidColor, optional
-        The color to use, by default `None`. Colors may be specified as a string,
-        `QColor`, `Qt.GlobalColor`, or a 3 or 4-tuple of integers.
+        The color to use. Colors may be specified as a string, `QColor`,
+        `Qt.GlobalColor`, or a 3 or 4-tuple of integers.
     opacity : float, optional
-        The opacity to use, by default `None`
+        The opacity to use.
     animation : Animation, optional
-        The animation to use, by default `None`
+        The animation to use.
+    transform : QTransform, optional
+        A `QTransform` to apply when painting the icon.
     """
 
     glyph_key: str | Unset = _Unset

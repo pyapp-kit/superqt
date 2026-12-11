@@ -4,7 +4,7 @@ FONTFILE_ATTR = "__font_file__"
 
 
 class IconFontMeta(type):
-    """IconFont metaclass.
+    r"""IconFont metaclass.
 
     This updates the value of all class attributes to be prefaced with the class
     name (lowercase), and makes sure that all values are valid characters.
@@ -20,7 +20,7 @@ class IconFontMeta(type):
     into this:
 
         class FA5S:
-            __font_file__ = path/to/font.otf'
+            __font_file__ = 'path/to/font.otf'
             some_char = 'fa5s.\ufa42'
 
     In usage, this means that someone could use `icon(FA5S.some_char)` (provided

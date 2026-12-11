@@ -159,6 +159,7 @@ class _GenericRangeSlider(_GenericSlider):
         """Apply a QSS patch to fix sliders on macos>=12 with QT < 6.
 
         see [FAQ](../faq.md#sliders-not-dragging-properly-on-macos-12) for more details.
+        With Qt 6, which fixed that bug, it does nothing (and is deprecated).
         """
         if _mac_patch_unneeded():
             return
@@ -168,11 +169,11 @@ class _GenericRangeSlider(_GenericSlider):
     # ###############  QtOverrides  #######################
 
     def value(self) -> tuple[float, ...]:
-        """Get current value of the widget as a tuple of integers."""
+        """Get current value of the widget as a tuple."""
         return tuple(self._value)
 
     def sliderPosition(self):
-        """Get current value of the widget as a tuple of integers.
+        """Get current position of the handles as a tuple of floats.
 
         If tracking is enabled (the default) this will be identical to value().
         """
@@ -185,7 +186,7 @@ class _GenericRangeSlider(_GenericSlider):
         *,
         reversed: bool = False,
     ) -> None:
-        """Set current position of the handles with a sequence of integers.
+        """Set current position of the handles.
 
         Parameters
         ----------
