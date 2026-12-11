@@ -394,7 +394,7 @@ class _GenericSlider(QSlider):
         range_ = self._maximum - self._minimum
         if range_ == 0:
             return 0
-        return int(min(QOVERFLOW, val / range_ * _max))
+        return int(max(-QOVERFLOW, min(QOVERFLOW, val / range_ * _max)))
 
     def _pick(self, pt: QPoint) -> int:
         return pt.x() if self.orientation() == Qt.Orientation.Horizontal else pt.y()
