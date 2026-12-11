@@ -43,11 +43,12 @@ SC_TICKMARKS = QStyle.SubControl.SC_SliderTickmarks
 CC_SLIDER = QStyle.ComplexControl.CC_Slider
 QOVERFLOW = 2**31 - 1
 
-# Qt properties whose state these sliders keep in python.  PyQt (and recent PySide)
-# apply property keyword arguments of the constructor (e.g. `minimum=10`) with the
-# C++ setters, which would bypass that state, so they are taken out of the kwargs
-# and applied with the python setters instead: in this order, so that the value is
-# bounded by the final range.
+# Qt properties whose state these sliders keep in python.  Constructor keyword
+# arguments for these (e.g. `minimum=10`) are taken out of the kwargs and applied
+# with the python setters once that state is set up: in this order, so that the
+# value is bounded by the final range.  Otherwise, PyQt would apply them with the
+# C++ setters (bypassing that state), and PySide would call the python setters
+# from inside `QSlider.__init__` (before that state exists).
 _PY_PROPERTIES = (
     "minimum",
     "maximum",
