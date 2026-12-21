@@ -1,4 +1,7 @@
+import gc
+
 from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QWidget
 
 from superqt.spinbox import QLargeIntSpinBox
 
@@ -90,6 +93,23 @@ def test_keyboard_tracking(qtbot):
         sb.lineEdit().setText("25")
     assert sb._pending_emit is False
     assert sgnl.args == [25]
+
+
+def test_focus_out_during_collection(qtbot):
+    sb = QLargeIntSpinBox()
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    sb.setParent(parent)
+    sb.parent_ref = parent  # create a cycle with the owning widget
+    with qtbot.waitActive(parent):
+        parent.show()
+        parent.activateWindow()
+    sb.setFocus()
+    assert sb.hasFocus()
+
+    # Collecting the parent sends FocusOut to the spin box during teardown.
+    del parent, sb
+    gc.collect()
 
 
 def test_large_spinbox_step_type(qtbot):

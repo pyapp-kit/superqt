@@ -99,7 +99,8 @@ class QLargeIntSpinBox(QAbstractSpinBox):
     # ###############  QtOverrides  #######################
 
     def focusOutEvent(self, e) -> None:
-        if self._pending_emit:
+        # Qt can send FocusOut after Python has cleared the instance attributes.
+        if getattr(self, "_pending_emit", False):
             self._interpret(_EmitPolicy.EmitIfChanged)
         return super().focusOutEvent(e)
 
