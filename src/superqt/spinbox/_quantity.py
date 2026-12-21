@@ -228,11 +228,11 @@ class QQuantity(QWidget):
         return self._value.dimensionless
 
     def magnitudeSpinBox(self) -> QDoubleSpinBox:
-        """Return the `QSpinBox` widget used to edit the magnitude."""
+        """Return the `QDoubleSpinBox` widget used to edit the magnitude."""
         return self._mag_spinbox
 
     def unitsComboBox(self) -> QComboBox:
-        """Return the `QCombBox` widget used to edit the units."""
+        """Return the `QComboBox` widget used to edit the units."""
         return self._units_combo
 
     def _format_units(self, u: Unit | str) -> str:

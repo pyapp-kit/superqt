@@ -28,7 +28,7 @@ class QColormapItemDelegate(QStyledItemDelegate):
         The fraction of the widget width to use for the colormap swatch. If the
         colormap is full width (greater than 0.75), the swatch will be drawn behind
         the text. Otherwise, the swatch will be drawn to the left of the text.
-        Default is 0.33.
+        Default is 1.
     padding : int, optional
         The padding (in pixels) around the edge of the item, by default 1.
     checkerboard_size : int, optional

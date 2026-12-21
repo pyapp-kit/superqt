@@ -51,7 +51,7 @@ def _same_colormap(a: Colormap, b: Colormap) -> bool:
 
 
 class QColormapComboBox(QComboBox):
-    """A drop down menu for selecting colors.
+    """A drop down menu for selecting colormaps.
 
     Parameters
     ----------

@@ -18,8 +18,8 @@ def qimage_to_array(img: QImage) -> "np.ndarray":
     Returns
     -------
     arr : np.ndarray
-        Numpy array of type uint8 and shape (h, w, 4). Index [0, 0] is the
-        upper-left corner of the rendered region.
+        Numpy array of type uint8 and shape (h, w, 4), with the channels in RGBA
+        order. Index [0, 0] is the upper-left corner of the rendered region.
     """
     import numpy as np
 

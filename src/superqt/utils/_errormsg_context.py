@@ -26,7 +26,7 @@ class exceptions_as_dialog:
     Parameters
     ----------
     exceptions : type[BaseException] | tuple[type[BaseException], ...], optional
-        The exception(s) to catch, by default `Exception` (i.e. all exceptions).
+        The exception(s) to catch, by default `Exception`.
     icon : QMessageBox.Icon, optional
         The icon to show in the QMessageBox, by default `QMessageBox.Icon.Critical`
     title : str, optional
@@ -45,11 +45,14 @@ class exceptions_as_dialog:
         `QMessageBox.StandardButton.Ok`
     parent : QWidget | None, optional
         The parent widget of the `QMessageBox`, by default `None`
+    flags : Qt.WindowType, optional
+        The window flags of the `QMessageBox`, by default
+        `Qt.WindowType.Dialog | Qt.WindowType.MSWindowsFixedSizeDialogHint`
     use_error_message : bool | QErrorMessage, optional
         Whether to use a `QErrorMessage` instead of a `QMessageBox`. By default
         `False`. `QErrorMessage` shows a checkbox that the user can check to
         prevent seeing the message again (based on the text of the formatted
-        `msg_template`.) If `True`, the global `QMessageError.qtHandler()`
+        `msg_template`.) If `True`, the global `QErrorMessage.qtHandler()`
         instance is used to maintain a history of dismissed messages. You may also pass
         a `QErrorMessage` instance to use a specific instance. If `use_error_message` is
         True, or if you pass your own `QErrorMessage` instance, the `parent` argument
@@ -68,7 +71,7 @@ class exceptions_as_dialog:
     Examples
     --------
     ```python
-    from qtpy.QtWidgets import QApplication
+    from qtpy.QtWidgets import QApplication, QMessageBox
     from superqt.utils import exceptions_as_dialog
 
     app = QApplication([])
@@ -157,7 +160,7 @@ class exceptions_as_dialog:
                 else QErrorMessage.qtHandler()
             )
             cast("QErrorMessage", msg).showMessage(text)
-        elif self.dialog is not None:  # it won't be if use_error_message=False
+        elif self.dialog is not None:  # (it's None if use_error_message)
             self.dialog.setText(text)
             self.dialog.exec()
 

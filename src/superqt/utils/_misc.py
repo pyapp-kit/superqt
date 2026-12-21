@@ -19,7 +19,7 @@ def signals_blocked(*obj: "QObject") -> Iterator[None]:
     --------
     ```python
     from qtpy.QtWidgets import QSpinBox
-    from superqt import signals_blocked
+    from superqt.utils import signals_blocked
 
     spinbox = QSpinBox()
     with signals_blocked(spinbox):

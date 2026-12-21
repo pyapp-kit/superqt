@@ -186,7 +186,7 @@ class CodeSyntaxHighlight(QSyntaxHighlighter):
     ----------
     parent : QTextDocument | QObject | None
         The parent object. Usually a QTextDocument.  To use this class with a
-        QTextArea, pass in `text_area.document()`.
+        QTextEdit, pass in `text_area.document()`.
     lang : str
         The language of the code to highlight. This should be a string that
         Pygments recognizes, e.g. 'python', 'pytb', 'cpp', 'java', etc.
@@ -197,6 +197,7 @@ class CodeSyntaxHighlight(QSyntaxHighlighter):
     Examples
     --------
     ```python
+    from qtpy.QtGui import QColor, QPalette
     from qtpy.QtWidgets import QTextEdit
     from superqt.utils import CodeSyntaxHighlight
 
@@ -205,7 +206,7 @@ class CodeSyntaxHighlight(QSyntaxHighlighter):
 
     # then manually apply the background color to the text area.
     palette = text_area.palette()
-    bgrd_color = QColor(self._highlight.background_color)
+    bgrd_color = QColor(highlighter.background_color)
     palette.setColor(QPalette.ColorRole.Base, bgrd_color)
     text_area.setPalette(palette)
     ```
@@ -236,7 +237,8 @@ class CodeSyntaxHighlight(QSyntaxHighlighter):
     def setTheme(self, theme: KnownStyle | str) -> None:
         """Set the theme for the syntax highlighting.
 
-        This should be a string that Pygments recognizes, e.g. 'monokai', 'solarized'.
+        This should be a string that Pygments recognizes, e.g. 'monokai',
+        'solarized-dark'.
         Use `pygments.styles.get_all_styles()` to see a list of available styles.
         """
         self.formatter = QFormatter(style=theme)

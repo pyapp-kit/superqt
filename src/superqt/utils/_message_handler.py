@@ -31,7 +31,7 @@ class QMessageHandler:
     Examples
     --------
     >>> handler = QMessageHandler()
-    >>> handler.install()  # now all Qt output will be available at mh.records
+    >>> handler.install()  # now all Qt output will be available at handler.records
 
     >>> with QMessageHandler() as handler:  # temporarily install
     ...     ...

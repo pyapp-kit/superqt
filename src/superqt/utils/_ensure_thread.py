@@ -77,7 +77,7 @@ def ensure_main_thread(
     Parameters
     ----------
     func : callable
-        The method to decorate, must be a method on a QObject.
+        The function or method to decorate.
     await_return : bool, optional
         Whether to block and wait for the result of the function, or return immediately.
         by default False
