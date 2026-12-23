@@ -326,7 +326,7 @@ class _GenericRangeSlider(_GenericSlider):
 
     @property
     def _optSliderPositions(self):
-        return [self._to_qinteger_space(p - self._minimum) for p in self._position]
+        return [self._value_to_qinteger(p) for p in self._position]
 
     # SubControl Positions
 
