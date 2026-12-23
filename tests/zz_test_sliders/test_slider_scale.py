@@ -1,6 +1,6 @@
 import pytest
 
-from superqt import QLabeledDoubleSlider
+from superqt import QLabeledDoubleRangeSlider, QLabeledDoubleSlider
 
 from ._testutil import _wheel_event
 
@@ -56,6 +56,17 @@ def test_wheel_steps_along_the_slider(slider):
     slider.setValue(0.001)
     slider._slider.wheelEvent(_wheel_event(120))  # one notch up
     assert 0.001 < slider.value() < 0.002  # linear would jump to about 0.03
+
+
+def test_range_slider(qtbot):
+    slider = QLabeledDoubleRangeSlider()
+    qtbot.addWidget(slider)
+    slider.setRange(0.001, 1)
+    slider.setScale(slider.Scale.Log)
+    slider.setValue((0.01, 0.1))  # a third and two thirds of the way along
+    inner = slider._slider
+    third = inner.MAX_DISPLAY / 3
+    assert inner._optSliderPositions == pytest.approx([third, 2 * third], abs=1)
 
 
 def test_set_value_is_exact_and_clamped(slider):
