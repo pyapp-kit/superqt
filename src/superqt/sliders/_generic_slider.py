@@ -20,9 +20,11 @@ scalar (with one handle per item), and it forms the basis of
 QRangeSlider.
 """
 
+import math
 import os
 import platform
 import warnings
+from enum import Enum
 from typing import Any
 
 from qtpy import QT_VERSION, QtGui
@@ -34,6 +36,21 @@ from qtpy.QtWidgets import (
     QStyleOptionSlider,
     QStylePainter,
 )
+
+
+class Scale(Enum):
+    Linear = "linear"
+    Log = "log"
+    Symlog = "symlog"
+
+
+def _check_log_minimum(scale: Scale, minimum: float) -> None:
+    if scale is Scale.Log and minimum <= 0:
+        raise ValueError(
+            f"A log scale needs a minimum greater than 0, not {minimum}. "
+            "Use Scale.Symlog to include 0."
+        )
+
 
 SC_NONE = QStyle.SubControl.SC_None
 SC_HANDLE = QStyle.SubControl.SC_SliderHandle
@@ -151,6 +168,8 @@ class _GenericSlider(QSlider):
 
     MAX_DISPLAY = 5000
 
+    Scale = Scale
+
     # default steps (class attributes, so that subclasses can change them without
     # overriding those set by `__init__`)
     _singleStep: float = 1.0
@@ -177,6 +196,12 @@ class _GenericSlider(QSlider):
         self._offset_accum = 0.0
         # fraction of total range to scroll when holding Ctrl while scrolling
         self._control_fraction = 0.04
+
+        # initialize scale to linear, can also be log or symlog
+        self._scale = Scale.Linear
+        # set by setSymlogThreshold; if None, symlogThreshold() uses
+        # max(|min|, |max|) / 1000
+        self._symlog_threshold: float | None = None
 
         properties = _pop_py_properties(kwargs)
         super().__init__(*args, **kwargs)
@@ -262,6 +287,7 @@ class _GenericSlider(QSlider):
         self.setRange(min(self._minimum, max), max)
 
     def setRange(self, min: float, max_: float) -> None:
+        _check_log_minimum(self._scale, min)
         oldMin, self._minimum = self._minimum, self._type_cast(min)
         oldMax, self._maximum = self._maximum, self._type_cast(max(min, max_))
 
@@ -273,6 +299,28 @@ class _GenericSlider(QSlider):
             # even though the signal is typed as double. See #308.
             self.rangeChanged.emit(float(self._minimum), float(self._maximum))
             self.setValue(self._value)  # re-bound
+
+    def scale(self) -> Scale:
+        return self._scale
+
+    def setScale(self, scale: Scale) -> None:
+        scale = Scale(scale)
+        _check_log_minimum(scale, self._minimum)
+        self._scale = scale
+        self.update()
+
+    def symlogThreshold(self) -> float:
+        """Symlog is about linear between -threshold and +threshold, and log outside."""
+        if self._symlog_threshold is not None:
+            return self._symlog_threshold
+        return max(abs(self._minimum), abs(self._maximum)) / 1000 or 1.0
+
+    def setSymlogThreshold(self, threshold: float | None) -> None:
+        """Set the symlog threshold; None for the default, max(|min|, |max|) / 1000."""
+        if threshold is not None and threshold <= 0:
+            raise ValueError(f"The symlog threshold must be > 0, not {threshold}")
+        self._symlog_threshold = threshold
+        self.update()
 
     def tickInterval(self) -> float:  # type: ignore
         return self._tickInterval
@@ -417,8 +465,13 @@ class _GenericSlider(QSlider):
         return self._type_cast(max(self._minimum, min(self._maximum, value)))
 
     def _fixStyleOption(self, option):
-        option.sliderPosition = self._to_qinteger_space(self._position - self._minimum)
-        option.sliderValue = self._to_qinteger_space(self._value - self._minimum)
+        option.sliderPosition = self._value_to_qinteger(self._position)
+        option.sliderValue = self._value_to_qinteger(self._value)
+
+    def _value_to_qinteger(self, value: float) -> int:
+        """Where value is drawn, in the style option's integer space."""
+        fraction = self._value_to_fraction(value)
+        return int(max(-QOVERFLOW, min(QOVERFLOW, fraction * self.MAX_DISPLAY)))
 
     def _to_qinteger_space(self, val, _max=None):
         """Converts a value to the internal integer space."""
@@ -427,6 +480,43 @@ class _GenericSlider(QSlider):
         if range_ == 0:
             return 0
         return int(max(-QOVERFLOW, min(QOVERFLOW, val / range_ * _max)))
+
+    def _value_to_fraction(self, value: float) -> float:
+        """Fraction (0 to 1) along the slider, after applying the scale (e.g. log)."""
+        range_ = self._maximum - self._minimum
+        if range_ == 0:
+            return 0.0
+        if self._scale is Scale.Linear:
+            return (value - self._minimum) / range_
+        lo, hi = self._forward(self._minimum), self._forward(self._maximum)
+        # percentage across slider range 0 to 1
+        return (self._forward(value) - lo) / (hi - lo)
+
+    def _fraction_to_value(self, fraction: float) -> float:
+        """Inverse of _value_to_fraction: the value at a fraction of the way along."""
+        if self._scale is Scale.Linear:
+            return self._minimum + fraction * (self._maximum - self._minimum)
+        if fraction <= 0:  # the ends map exactly to min and max
+            return self._minimum
+        if fraction >= 1:
+            return self._maximum
+        lo, hi = self._forward(self._minimum), self._forward(self._maximum)
+        return self._inverse(lo + fraction * (hi - lo))
+
+    def _forward(self, value: float) -> float:
+        """The scale's transform: log for Log, symmetric log for Symlog."""
+        if self._scale is Scale.Log:
+            # a handle can be below the minimum for a moment while the range changes
+            return math.log(max(value, self._minimum))
+        c = self.symlogThreshold()
+        return math.copysign(math.log1p(abs(value) / c), value)
+
+    def _inverse(self, y: float) -> float:
+        """Inverse of _forward."""
+        if self._scale is Scale.Log:
+            return math.exp(y)
+        c = self.symlogThreshold()
+        return math.copysign(c * math.expm1(abs(y)), y)
 
     def _pick(self, pt: QPoint) -> int:
         return pt.x() if self.orientation() == Qt.Orientation.Horizontal else pt.y()
@@ -540,13 +630,10 @@ class _GenericSlider(QSlider):
             sliderLength = sr.height()
             sliderMin = gr.y()
             sliderMax = gr.bottom() - sliderLength + 1
-        return _sliderValueFromPosition(
-            self._minimum,
-            self._maximum,
-            pos - sliderMin,
-            sliderMax - sliderMin,
-            opt.upsideDown,
+        fraction = _sliderValueFromPosition(
+            0.0, 1.0, pos - sliderMin, sliderMax - sliderMin, opt.upsideDown
         )
+        return self._fraction_to_value(fraction)
 
     def _scrollByDelta(self, orientation, modifiers, delta: int) -> bool:
         steps_to_scroll = 0.0
