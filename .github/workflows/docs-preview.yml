@@ -51,7 +51,7 @@ jobs:
           source-dir: ${{ runner.temp }}/artifact/site
           pr-number: ${{ steps.pr.outputs.number }}
           comment: false # its own comment only works on pull_request events
-      - uses: marocchino/sticky-pull-request-comment@v4.0.0
+      - uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           header: docs-preview
           number_force: ${{ steps.pr.outputs.number }}
