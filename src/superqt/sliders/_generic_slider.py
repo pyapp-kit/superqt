@@ -694,8 +694,16 @@ class _GenericSlider(QSlider):
         )
 
     def _execute_scroll(self, steps_to_scroll, modifiers):
-        self._setPosition(self._bound(self._overflowSafeAdd(steps_to_scroll)))
+        self._setPosition(self._bound(self._step(steps_to_scroll)))
         self.triggerAction(QSlider.SliderAction.SliderMove)
+
+    def _step(self, step: float) -> float:
+        if self._scale is Scale.Linear:
+            return self._overflowSafeAdd(step)
+        # on log and symlog, a step moves the handle the same distance anywhere
+        fraction = self._value_to_fraction(self._value)
+        range_ = (self._maximum - self._minimum) or 1
+        return self._fraction_to_value(fraction + step / range_)
 
     def _effectiveSingleStep(self) -> float:
         return self._singleStep * self._repeatMultiplier

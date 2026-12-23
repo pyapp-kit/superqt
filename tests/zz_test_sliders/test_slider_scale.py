@@ -2,6 +2,8 @@ import pytest
 
 from superqt import QLabeledDoubleSlider
 
+from ._testutil import _wheel_event
+
 
 @pytest.fixture
 def slider(qtbot):
@@ -46,6 +48,14 @@ def test_symlog_threshold(slider):
     assert slider.symlogThreshold() == pytest.approx(0.001)
     with pytest.raises(ValueError):
         slider.setSymlogThreshold(0)
+
+
+def test_wheel_steps_along_the_slider(slider):
+    slider.setRange(0.001, 1)
+    slider.setScale(slider.Scale.Log)
+    slider.setValue(0.001)
+    slider._slider.wheelEvent(_wheel_event(120))  # one notch up
+    assert 0.001 < slider.value() < 0.002  # linear would jump to about 0.03
 
 
 def test_set_value_is_exact_and_clamped(slider):
